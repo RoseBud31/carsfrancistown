@@ -1,0 +1,541 @@
+/* Hallmark · shape: Catalogue · genre: editorial · theme: Grid (by request) · redesign: full
+ * hero: Stage, the headline on paper beside the yellow field that holds the advert slideshow, the whole hero inside the first screen · nav: bar over the field · footer: letter close · imagery: photographs (the dealers' own advert photos, kept in colour) · signature: the yellow field holding the live section index, each count set at display size
+ * axes: light/grotesk-sans/cool · posture: full-palette · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H5 E4 S4 R4 V4 · weakest: P, a classifieds index argues little; the argument is that the stock and its counts are the page, so the hero field is the live index rather than a slogan */
+/* Hallmark · waive 23 · posture full-palette, the yellow is --color-field, not the accent · the hero field is the brand yellow carrying the live section index, a Grid field rather than a signal */
+/* Hallmark · waive 44c · the field index sits at the foot of the yellow field, the search hangs under the headline · Grid sets the figure at the field foot, so text and index form a diagonal on purpose */
+/* Hallmark · waive 49b · the wrapping links are advert titles in a two-column catalogue · titles are dealer content clamped to two lines at phone width, not labels to shorten */
+/* Hallmark · dismissed 54 · SectionHead renders a real h2 with the id the section is labelled by */
+/* Hallmark · dismissed F4 · Call (ink) and WhatsApp (yellow) are the advert's two contact actions with equal weight, as the client brief requires */
+/* Hallmark · waive 47b · advert photographs stay in colour, never duotone · buyers judge a used car's paint and condition from the photo, so the Grid duotone would hide the product */
+
+@import "tailwindcss";
+@import "./tokens.css";
+@import "./base.css" layer(base);
+
+/*
+  Cars Francistown, Grid theme adapted to the brand.
+
+  Three roles and the paper, one job each:
+    field  the brand yellow (#FFCC00): the flood a sheet is printed on.
+           Ink type sits on it; yellow is never text on paper (1.5 : 1).
+    night  the blue-black ink as a field, with paper type and yellow marks.
+    ink    type on paper and the primary control.
+
+  Contrast (WCAG):
+    ink on paper ............ 16.9 : 1     ink on field (yellow) .. 12.6 : 1
+    muted on paper ........... 6.9 : 1     night-muted on night ... 9.1 : 1
+    paper on night .......... 16.9 : 1     yellow on night ........ 12.6 : 1
+
+  Every colour and font is a token, so the Owner's theme settings (Phase 6)
+  override them from <head> without a flash.
+*/
+
+@font-face {
+  font-family: "Radio Canada Big";
+  src: url("/fonts/radio-canada-big.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Radio Canada";
+  src: url("/fonts/radio-canada.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Fonts the Owner can switch to in Theme settings. Browsers download a font
+   file only when a page uses it, so unused choices cost nothing. (SIL OFL) */
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Montserrat";
+  src: url("/fonts/montserrat.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Poppins";
+  src: url("/fonts/poppins-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Poppins";
+  src: url("/fonts/poppins-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Poppins";
+  src: url("/fonts/poppins-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    font-synthesis: none;
+  }
+  /* The night field swaps its own text and focus colours in the same rule. */
+  .night {
+    background: var(--color-night);
+    color: var(--color-night-ink);
+    --color-focus: var(--color-accent);
+  }
+  .field {
+    background: var(--color-field);
+    color: var(--color-field-ink);
+    --color-focus: var(--color-field-ink);
+  }
+}
+
+@layer components {
+  /* Wordmark: the name in two lines beside a yellow square two lines tall. */
+  .wordmark {
+    display: inline-grid;
+    grid-template-columns: auto auto;
+    align-items: center;
+    column-gap: var(--space-xs);
+    font-family: var(--font-display);
+    font-size: 1.0625rem;
+    line-height: 0.92;
+    letter-spacing: -0.01em;
+    text-decoration: none;
+  }
+  .wordmark::before {
+    content: "";
+    grid-row: span 2;
+    align-self: stretch;
+    aspect-ratio: 1;
+    background: var(--color-accent);
+  }
+  .wordmark b {
+    font-weight: 700;
+  }
+  .wordmark span {
+    font-weight: 400;
+  }
+
+  /* Buttons: square blocks, 52px on marketing and contact, 44px in tight rows. */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    min-height: 52px;
+    padding-inline: var(--space-lg);
+    border: 0;
+    border-radius: var(--radius-control);
+    font: 500 var(--text-md) / 1 var(--font-body);
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      background-color var(--dur-short) var(--ease-out),
+      color var(--dur-short) var(--ease-out),
+      transform var(--dur-micro) var(--ease-out);
+  }
+  .btn:active {
+    transform: translateY(1px);
+  }
+  .btn:disabled,
+  .btn[aria-disabled="true"] {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+  }
+  .btn-sm {
+    min-height: 44px;
+    padding-inline: var(--space-md);
+    font-size: var(--text-sm);
+  }
+  .btn-ink {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .btn-ink:hover {
+    background: var(--color-ink-2);
+  }
+  .btn-yellow {
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
+  .btn-yellow:hover {
+    background: var(--color-accent-strong);
+  }
+  /* On the night field the primary block turns paper. */
+  .night .btn-ink {
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  .night .btn-ink:hover {
+    background: var(--color-paper-3);
+  }
+
+  /* Secondary: text with a 1px underline that thickens to yellow on hover. */
+  .link {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.28em;
+    transition: text-decoration-color var(--dur-short) var(--ease-out);
+  }
+  .link:hover {
+    text-decoration-color: var(--color-accent);
+    text-decoration-thickness: 3px;
+  }
+  .field .link:hover {
+    text-decoration-color: var(--color-ink);
+  }
+
+  /* The stock number: quiet ink text on paper with a short yellow bar under
+     it, so on a card only the WhatsApp button is a yellow surface. Yellow is
+     never the text colour itself (1.5:1 on paper). */
+  .stock {
+    display: inline-flex;
+    align-items: center;
+    height: 1.625rem;
+    color: var(--color-ink-2);
+    font: 500 var(--text-sm) / 1 var(--font-body);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    box-shadow: inset 0 -3px 0 var(--color-accent);
+  }
+  .stock-lg {
+    height: 2rem;
+    font-size: var(--text-md);
+    color: var(--color-ink);
+  }
+
+  /* Type roles. */
+  .poster {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: var(--text-poster);
+    line-height: 0.92;
+    letter-spacing: -0.045em;
+  }
+  .figure-xl {
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 0.9;
+    letter-spacing: -0.03em;
+  }
+  .label {
+    font-size: var(--text-sm);
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  /* Dashboard form controls: square, no box, a hairline beneath (Grid). */
+  .input {
+    display: block;
+    width: 100%;
+    min-height: 44px;
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid var(--color-muted);
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    font-size: 1rem;
+  }
+  .input:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  .input[aria-invalid="true"] {
+    border-bottom-color: var(--color-error);
+  }
+  .input::placeholder {
+    color: var(--color-muted);
+  }
+  /* A choice between two or three: radios set as square segments. */
+  .segments {
+    display: inline-flex;
+    gap: var(--space-3xs);
+  }
+  .segments label {
+    border-radius: var(--radius-control);
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: var(--space-md);
+    background: var(--color-paper-2);
+    cursor: pointer;
+    transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out);
+  }
+  .segments label:hover {
+    background: var(--color-paper-3);
+  }
+  .segments label:has(:checked) {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .segments label:has(:focus-visible) {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  .segments input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  textarea.input {
+    min-height: 7.5rem;
+    padding-block: var(--space-xs);
+    border: 1px solid var(--color-muted);
+    padding-inline: var(--space-sm);
+    resize: vertical;
+    line-height: 1.5;
+  }
+  select.input {
+    appearance: none;
+    padding-right: var(--space-lg);
+    background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%);
+    background-position: calc(100% - 11px) 55%, calc(100% - 6px) 55%;
+    background-size: 5px 5px;
+    background-repeat: no-repeat;
+  }
+  /* Tap-friendly choices: one tap picks, a second tap clears. */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-xs);
+    min-height: 40px;
+    padding-inline: var(--space-sm);
+    background: var(--color-paper-2);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out);
+  }
+  .chip {
+    border-radius: var(--radius-control);
+  }
+  .chip:hover {
+    background: var(--color-paper-3);
+  }
+  .chip[aria-pressed="true"],
+  .chip:has(:checked) {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .chip:focus-visible,
+  .chip:has(:focus-visible) {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  .chip input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  /* Collapsed form sections. */
+  .fold > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    min-height: 56px;
+    border-top: 1px solid var(--color-rule);
+    font-weight: 500;
+    font-size: var(--text-lg);
+    cursor: pointer;
+    list-style: none;
+  }
+  .fold > summary::-webkit-details-marker {
+    display: none;
+  }
+  .fold > summary:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  .fold > summary .fold-icon {
+    transition: transform var(--dur-short) var(--ease-out);
+  }
+  .fold[open] > summary .fold-icon {
+    transform: rotate(45deg);
+  }
+  /* Secondary button: paper with an ink hairline. */
+  .btn-line {
+    background: var(--color-paper);
+    color: var(--color-ink);
+    box-shadow: inset 0 0 0 1px var(--color-ink);
+  }
+  .btn-line:hover {
+    background: var(--color-paper-2);
+  }
+  .btn-line[aria-pressed="true"] {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+
+  /* The heart that saves an advert. Over a photo it is a paper square. */
+  .save-btn:not(.save-btn-text) {
+    border-radius: var(--radius-control);
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    cursor: pointer;
+    transition: background-color var(--dur-short) var(--ease-out), transform var(--dur-micro) var(--ease-out);
+  }
+  .save-btn:not(.save-btn-text):hover {
+    background: var(--color-paper-2);
+  }
+  .save-btn:active {
+    transform: scale(0.94);
+  }
+
+  /* Bottom sheet (mobile filters): a <dialog> pinned to the bottom edge. */
+  .sheet {
+    border-radius: var(--radius-card) var(--radius-card) 0 0;
+    margin: auto 0 0;
+    width: 100%;
+    max-width: 100%;
+    max-height: 88dvh;
+    padding: 0;
+    border: 0;
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  .sheet::backdrop {
+    background: oklch(from var(--color-ink) l c h / 0.45);
+  }
+  .sheet[open] {
+    animation: sheet-in var(--dur-short) var(--ease-out);
+  }
+  @keyframes sheet-in {
+    from {
+      transform: translateY(24px);
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sheet[open] {
+      animation: none;
+    }
+  }
+
+  /* Hero slideshow: a scroll-snap track, so swiping works without script. */
+  .slides {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 100%;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .slides::-webkit-scrollbar {
+    display: none;
+  }
+  .slides > * {
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    min-width: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .slides {
+      scroll-behavior: smooth;
+    }
+  }
+
+  .field-error {
+    min-height: 1lh;
+    margin-top: var(--space-2xs);
+    color: var(--color-error);
+    font-size: var(--text-sm);
+  }
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* A horizontal rail that sits outside the container so its edge cuts the next item. */
+@utility rail {
+  display: grid;
+  grid-auto-flow: column;
+  gap: var(--gap-columns);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--gutter);
+  padding-inline: var(--gutter);
+  overscroll-behavior-x: contain;
+  & > * {
+    scroll-snap-align: start;
+  }
+}
+
+@utility wrap {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+/* The hero field starts on the line of column 8 of 12 and runs off the page. */
+@utility hero-field-x {
+  left: calc(
+    max(0px, (100% - var(--container)) / 2) + var(--gutter) +
+      7 * (min(100%, var(--container)) - 2 * var(--gutter) + var(--gap-columns)) / 12
+  );
+}
+
+/* The plain HTML copy of the page the Worker puts inside #root for crawlers
+   and for visitors without scripts. With scripts on, the app replaces it, so
+   it's hidden from the start: no flash of the plain version. */
+@media (scripting: enabled) {
+  #root > .ssr {
+    display: none;
+  }
+}
+.ssr {
+  max-width: var(--container);
+  margin-inline: auto;
+  padding: 24px var(--gutter);
+}
+.ssr h1 {
+  font-size: var(--text-section);
+  line-height: 1;
+  margin-bottom: 16px;
+}
+.ssr h2 {
+  margin-top: 32px;
+  font-size: var(--text-title);
+}
+.ssr li {
+  margin-top: 8px;
+}
+.ssr a {
+  text-decoration: underline;
+}

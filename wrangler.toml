@@ -1,0 +1,57 @@
+# Cloudflare Worker config for carsfrancistown.com
+# One Worker serves the built React app (Workers Static Assets) and the API.
+name = "carsfrancistown"
+main = "worker/index.ts"
+compatibility_date = "2026-11-01"
+
+# Custom domain (uncomment when deploying; see README)
+# routes = [{ pattern = "carsfrancistown.com", custom_domain = true }]
+
+[assets]
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+# The Worker runs first for everything except built files, so every HTML page
+# gets the Owner's theme and settings put in (no flash of the default look).
+run_worker_first = ["/*", "!/assets/*", "!/fonts/*", "!/brand/*", "!/favicon.svg"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "carsfrancistown"
+# Replace with the id printed by `wrangler d1 create carsfrancistown` before deploying.
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "BUCKET"
+bucket_name = "carsfrancistown-media"
+
+# Daily expiry + purge job: 00:00 UTC = 02:00 Africa/Gaborone (UTC+2)
+[triggers]
+crons = ["0 0 * * *"]
+
+[vars]
+ENVIRONMENT = "production"
+# Cloudflare Access (Zero Trust) team domain, e.g. "yourteam.cloudflareaccess.com"
+ACCESS_TEAM_DOMAIN = ""
+# The Access application's AUD tag
+ACCESS_AUD = ""
+# First owner account, created automatically on first login
+OWNER_EMAIL = ""
+SITE_URL = "https://carsfrancistown.com"
+# OpenAI-compatible chat provider (Groq by default). Set AI_API_KEY as a secret:
+#   wrangler secret put AI_API_KEY
+AI_BASE_URL = "https://api.groq.com/openai/v1"
+AI_MODEL = "llama-3.1-8b-instant"
+
+# Rate limits for the public search and (Phase 8) chat endpoints. Counted per
+# visitor IP at the Cloudflare location that serves them. Search is generous
+# because mobile networks put many phones behind one shared IP.
+[[ratelimits]]
+name = "SEARCH_LIMITER"
+namespace_id = "1001"
+simple = { limit = 300, period = 60 }
+
+[[ratelimits]]
+name = "CHAT_LIMITER"
+namespace_id = "1002"
+simple = { limit = 10, period = 60 }

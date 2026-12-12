@@ -1,0 +1,8 @@
+# Local development only. Copy to .dev.vars (gitignored).
+ENVIRONMENT=development
+SITE_URL=http://localhost:5173
+OWNER_EMAIL=owner@example.com
+# Local auth bypass: pretend this user is logged in through Cloudflare Access.
+# Only works when ENVIRONMENT=development AND the request is to localhost.
+DEV_AUTH_EMAIL=owner@example.com
+AI_API_KEY=

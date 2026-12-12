@@ -1,0 +1,33 @@
+[
+ {
+  "shape": "Catalogue",
+  "theme": "grid",
+  "axes": "light/grotesk-sans/cool",
+  "hero": "Stage",
+  "nav": "bar over the field",
+  "footer": "letter close",
+  "imagery": "photographs",
+  "photos": [],
+  "entry": "overprint headline crossing into the yellow field",
+  "fingerprint": "yellow field + live section index",
+  "sections": [
+   "hero",
+   "latest cars",
+   "rentals",
+   "services",
+   "dealers",
+   "advertise",
+   "footer"
+  ],
+  "signature": "the yellow field holding the live section index, counts at display size",
+  "waived": [
+   "23",
+   "44c",
+   "49b",
+   "47b"
+  ],
+  "prompt": "carsfrancistown.com redesign, Grid theme by request, yellow/white brand, text wordmark, real car photos",
+  "date": "2026-12-11",
+  "mode": "build"
+ }
+]
