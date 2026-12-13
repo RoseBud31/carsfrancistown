@@ -1,0 +1,5 @@
+# Headers for built files served straight from Workers Static Assets (the
+# Worker adds its own security headers to everything else).
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin

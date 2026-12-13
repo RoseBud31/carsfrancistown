@@ -14,8 +14,12 @@ import { injectAdminIcons, injectPage, manifest } from "./lib/html-inject";
 import { buildPage, type ApiFetch } from "./lib/seo-page";
 import { cacheKey, execCtx, forBrowser, fromCache, getVersions, toCache } from "./lib/edge-cache";
 import { seoFiles, siteUrl } from "./routes/seo-files";
+import { chatApi } from "./routes/chat";
+import { securityHeaders } from "./lib/security-headers";
 
 const app = new Hono<AppEnv>();
+
+app.use("*", securityHeaders());
 
 app.get("/api/health", async (c) => {
   const row = await c.env.DB.prepare("SELECT value FROM app_meta WHERE key = 'data_version'").first<{ value: number }>();
@@ -24,6 +28,7 @@ app.get("/api/health", async (c) => {
 
 app.route("/api/public", publicApi);
 app.route("/api/admin", adminApi);
+app.route("/api/chat", chatApi);
 app.route("/api/dev", devApi);
 app.route("/img", images);
 app.route("/", seoFiles);
@@ -88,7 +93,7 @@ app.all("*", async (c) => {
   const page = await buildPage(url, loaded.settings, siteUrl(c), api);
   if (page.redirect) return c.redirect(page.redirect, 301);
 
-  const out = injectPage(res, loaded, page, { pageUrl: `${siteUrl(c)}${url.pathname}${url.search}` });
+  const out = injectPage(res, loaded, page, { pageUrl: `${siteUrl(c)}${url.pathname}${url.search}`, chatReady: Boolean(c.env.AI_API_KEY) });
   toCache(execCtx(c), key, out);
   return forBrowser(out, "MISS");
 });

@@ -59,8 +59,11 @@ in `wrangler.toml`, and `.dev.vars` is never deployed.
 | `npm run typecheck` | TypeScript only |
 | `npm run setup` | Migrate local D1 and seed |
 | `npm run seed` | Reload sample data |
-| `npm test` | Unit tests (Access JWT checks, user rules, permissions) |
+| `npm test` | Unit tests (Access, permissions, lifecycle, search, SEO, chat, reports, headers) |
 | `npm run db:migrate:local` | Apply new migrations locally |
+| `npm run db:migrate:remote` | Apply new migrations to the live database (before deploying them) |
+| `npm run backup` | Save a copy of the live database to `backups/` (see Backups) |
+| `npm run deploy` | Build and publish to Cloudflare |
 | `npm run cf-typegen` | Regenerate `worker/worker-configuration.d.ts` after editing `wrangler.toml` |
 
 ### Sample photos
@@ -102,21 +105,27 @@ Access does the sign-in (a one-time code sent by email). The app then decides wh
 gets in from its own `users` table, so the owner adds and removes staff in the
 dashboard and never has to change Access.
 
-1. Cloudflare dashboard, Zero Trust, Settings, Authentication: turn on **One-time PIN**.
-2. Access, Applications, **Add an application**, Self-hosted. Add two destinations on
-   `carsfrancistown.com`: path `admin` and path `api/admin`. A session of 24 hours suits staff.
+1. Cloudflare dashboard, **Zero Trust** (set up a team name the first time; the free plan
+   covers 50 people). Settings, Authentication: make sure **One-time PIN** is on.
+2. Access, Applications, **Add an application**, **Self-hosted**. Add two public
+   hostnames with paths, on the site's address: path `admin` and path `api/admin`.
+   - On the preview that's `carsfrancistown.<subdomain>.workers.dev`.
+   - At launch it's `carsfrancistown.com` (add these two and remove the preview ones).
+   Only the dashboard is behind Access; the public site stays open. A session of 24 hours suits staff.
 3. Policy: action **Allow**, include **Everyone**, login method One-time PIN. Anyone who
    proves an email gets past Access, and the Worker sends anyone not in `users` to a
-   "you don't have access yet" page (403). The free Zero Trust plan covers 50 people.
-4. Copy the application's **Audience (AUD) tag** into `ACCESS_AUD`, and the team domain
-   (`<team>.cloudflareaccess.com`) into `ACCESS_TEAM_DOMAIN`.
+   "you don't have access yet" page (403).
+4. Open the application again and copy its **Application Audience (AUD) Tag** into
+   `ACCESS_AUD` in `wrangler.toml`. Put the team domain (`<team>.cloudflareaccess.com`,
+   shown in Zero Trust, Settings) into `ACCESS_TEAM_DOMAIN`.
 5. Put the owner's email in `OWNER_EMAIL`. The first time that address signs in, the
    Worker creates it as an Owner. After that, more people are added in Dashboard, Users.
+6. `npm run deploy` so the Worker gets the new values.
 
 The Worker checks the `Cf-Access-Jwt-Assertion` token on every dashboard request: the
 signature against the team's public keys, the AUD tag, the issuer and the expiry. If the two
 Access settings are empty, every dashboard request is refused, and so is any request that
-reaches the Worker without going through Access (for example on the `workers.dev` address).
+reaches the Worker without going through Access.
 
 Rules the API enforces: only owners manage users, see the audit log and change settings;
 there is always at least one active owner; an owner can't remove their own access; people
@@ -124,12 +133,112 @@ who have signed in are deactivated, not deleted, so their history stays.
 
 ## Deploying
 
-Full steps are written in Phase 9. In short:
+`npm run deploy` builds the app and publishes it with Wrangler, to whichever Cloudflare
+account `npx wrangler login` signed in to. Database changes go first:
+`npm run db:migrate:remote`, then `npm run deploy`.
 
-1. `wrangler d1 create carsfrancistown`, then put the id in `wrangler.toml`.
-2. `wrangler r2 bucket create carsfrancistown-media`
-3. `npm run db:migrate:remote`
-4. Set up Cloudflare Access (below), and fill in `ACCESS_TEAM_DOMAIN`,
-   `ACCESS_AUD` and `OWNER_EMAIL` in `wrangler.toml`.
-5. `wrangler secret put AI_API_KEY`
-6. `npm run deploy`
+### The preview (now)
+
+Until the domain is bought, the site runs on its free `workers.dev` address:
+
+- `SITE_URL` in `wrangler.toml` is that address, so links and WhatsApp previews point at it.
+- `SEARCH_INDEXING = "off"`: `robots.txt` blocks everything and every response sends
+  `X-Robots-Tag: noindex`, so the preview and its demo adverts never show up on Google.
+- The live database is in Western Europe (`weur`), the closest D1 region to Botswana.
+  Local development keeps its own database (`preview_database_id`), so `npm run dev`
+  never touches live data.
+- The edge cache (lib/edge-cache.ts) only works on a custom domain, so the preview is a
+  little slower than the real site will be.
+
+### Setting up on a new Cloudflare account
+
+This is what was done for the preview, and what to repeat on the owner's account.
+
+1. `npx wrangler login`
+2. Turn on R2 in the Cloudflare dashboard (R2 Object Storage). It asks for a payment card
+   even on the free plan; 10 GB is free, far more than this site needs.
+3. `npx wrangler d1 create carsfrancistown --location weur`, and put the id it prints in
+   `database_id` in `wrangler.toml` (leave `preview_database_id` as it is).
+4. `npx wrangler r2 bucket create carsfrancistown-media`
+5. `npm run db:migrate:remote`
+6. Fill in `[vars]` in `wrangler.toml`: `SITE_URL`, `OWNER_EMAIL`, and the two Access values
+   (section above).
+7. Add the AI key (section below), if the chat will be used.
+8. `npm run deploy`. The first deploy prints the `workers.dev` address.
+
+To move from the preview account to the owner's: do steps 1 to 6 on the owner's account,
+copy the data across with `npm run backup` and
+`npx wrangler d1 execute DB --remote --file backups/<file>.sql` (into the new, migrated
+database: skip the `CREATE TABLE` lines, or restore into an empty database instead of
+migrating it), copy the photos (for example with `rclone`, or by re-uploading), then deploy.
+
+### Launch on carsfrancistown.com
+
+1. Buy the domain and add it to the same Cloudflare account (Websites, Add a site, then
+   change the nameservers where it was bought).
+2. In `wrangler.toml`: uncomment the `routes` line, set
+   `SITE_URL = "https://carsfrancistown.com"` and `SEARCH_INDEXING = "on"`.
+3. In Access, add the `admin` and `api/admin` paths on `carsfrancistown.com` to the
+   application (step 2 of the sign-in section), and remove the `workers.dev` ones.
+4. Remove the demo content: in the dashboard, delete each demo dealer and choose
+   "also delete all their adverts". That deletes their photos too.
+5. `npm run deploy`. Then in Google Search Console add the site, paste the verification
+   code in Settings, SEO, and submit `https://carsfrancistown.com/sitemap.xml`.
+
+## AI chat
+
+The chat sends visitors' questions to an OpenAI-compatible API (Groq by default; the client
+pays the provider). The model can only search live adverts and look up dealers through two
+tools that read D1, so it can't make adverts up. Links in its answers are added by the
+Worker, only for adverts its searches returned. No conversations are stored, only a daily
+message count.
+
+1. Create an API key at console.groq.com (or OpenAI).
+2. `npx wrangler secret put AI_API_KEY` and paste the key when asked. It is stored
+   encrypted by Cloudflare and never put in the code or `wrangler.toml`.
+3. In the dashboard, Site settings, AI chat: switch it on, set the daily message cap and
+   add questions and answers.
+
+Until a key is added, the chat stays hidden even when switched on, and the settings screen
+says so. `AI_MODEL` picks the model; `llama-3.1-8b-instant` is the cheapest. If its answers
+are poor at choosing searches, `llama-3.3-70b-versatile` is better and still cheap. To use
+OpenAI instead, change `AI_BASE_URL` to `https://api.openai.com/v1` and `AI_MODEL`.
+
+Limits: 500 characters a message, 12 messages a chat, 20 messages per visitor per 10
+minutes (plus a burst limit at the edge), the owner's daily cap, and 400 tokens a reply.
+When a limit is hit the chat says it's busy and offers the site's WhatsApp number.
+
+## Backups
+
+Mistakes in the dashboard are covered by the expired bin and the audit log. For everything
+else:
+
+```bash
+npm run backup              # live database -> backups/carsfrancistown-YYYY-MM-DD-HHMM.sql (UTC)
+npm run backup -- --local   # the local database
+```
+
+The file holds every table as SQL. Keep a copy off the computer (for example Google Drive),
+weekly and before big changes. `backups/` is gitignored. To restore into an empty database:
+`npx wrangler d1 execute DB --remote --file backups/<file>.sql`.
+
+D1 also keeps history on its own (Time Travel, 7 days on the free plan):
+`npx wrangler d1 time-travel restore DB --timestamp=<when>` puts the whole database back
+to that moment.
+
+Photos are in R2 and aren't in the backup file. They are kept until an advert is deleted
+for good. To keep your own copy, sync the bucket with `rclone`.
+
+## Security
+
+- Dashboard: Cloudflare Access plus a check of the Access token and the user's role on every
+  dashboard API call; owner-only actions are refused on the server (403), not just hidden.
+- Every request body and query is validated with Zod; every SQL value is a bound parameter.
+- Uploads: image types only, checked by magic bytes, with size and dimension limits.
+- All text from the database is escaped when the Worker puts it into HTML and inline JSON.
+- Rate limits on search, advert views and the chat.
+- Headers on every response (lib/security-headers.ts): a Content Security Policy (scripts
+  only from the site and Cloudflare Web Analytics; no inline scripts), `X-Content-Type-Options`,
+  `Referrer-Policy`, `Permissions-Policy`, `X-Frame-Options`, and HSTS on https.
+- The dev login bypass only works with `ENVIRONMENT=development` on localhost.
+- `/api/health` reports whether the Worker can reach the database.

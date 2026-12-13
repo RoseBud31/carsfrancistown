@@ -8,19 +8,21 @@ import type { SettingsSection, SiteSettings } from "../../shared/settings-defaul
 import { api, ApiError } from "../api";
 import { Modal } from "../ui";
 
+type ChatStatus = { ready: boolean; today: number };
 type Store = {
   values: SiteSettings;
   defaults: SiteSettings;
+  chat: ChatStatus;
   set: <K extends SettingsSection>(section: K, value: SiteSettings[K]) => void;
 };
 
 const SettingsContext = createContext<Store | null>(null);
 
 export function SettingsProvider({ children }: { children: ReactNode }) {
-  const [data, setData] = useState<{ values: SiteSettings; defaults: SiteSettings } | null>(null);
+  const [data, setData] = useState<{ values: SiteSettings; defaults: SiteSettings; chat: ChatStatus } | null>(null);
   const [error, setError] = useState("");
   useEffect(() => {
-    api<{ values: SiteSettings; defaults: SiteSettings }>("/settings")
+    api<{ values: SiteSettings; defaults: SiteSettings; chat: ChatStatus }>("/settings")
       .then(setData)
       .catch((e: ApiError) => setError(e.message));
   }, []);
@@ -28,6 +30,11 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   if (!data) return <p className="text-muted">Loading settings</p>;
   const set: Store["set"] = (section, value) => setData((d) => (d ? { ...d, values: { ...d.values, [section]: value } } : d));
   return <SettingsContext.Provider value={{ ...data, set }}>{children}</SettingsContext.Provider>;
+}
+
+/** Whether the AI key is set, and today's chat message count. */
+export function useChatStatus(): ChatStatus {
+  return useStore().chat;
 }
 
 function useStore(): Store {

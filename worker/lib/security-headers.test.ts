@@ -1,0 +1,48 @@
+// Security headers (brief 13) on every Worker response, including streamed
+// and read-only ones, and the preview's noindex.
+import { describe, expect, it } from "vitest";
+import { Hono } from "hono";
+import type { AppEnv } from "../types";
+import { securityHeaders } from "./security-headers";
+
+function app() {
+  const a = new Hono<AppEnv>();
+  a.use("*", securityHeaders());
+  a.get("/page", (c) => c.html("<p>hi</p>"));
+  // Like ASSETS.fetch(): a response whose headers can't be changed.
+  a.get("/asset", () => {
+    const r = Response.redirect("https://x.test/elsewhere", 302);
+    return r;
+  });
+  return a;
+}
+
+describe("security headers", () => {
+  it("sends CSP and the other headers, with HSTS on https only", async () => {
+    const r = await app().request("https://site.test/page", {}, { ENVIRONMENT: "production", SEARCH_INDEXING: "on" });
+    const csp = r.headers.get("content-security-policy")!;
+    expect(csp).toContain("default-src 'self'");
+    expect(csp).toContain("script-src 'self' https://static.cloudflareinsights.com");
+    expect(csp).toContain("frame-ancestors 'none'");
+    expect(csp).not.toContain("unsafe-eval");
+    expect(csp).not.toMatch(/script-src[^;]*unsafe-inline/);
+    expect(r.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(r.headers.get("referrer-policy")).toBe("strict-origin-when-cross-origin");
+    expect(r.headers.get("permissions-policy")).toContain("camera=()");
+    expect(r.headers.get("strict-transport-security")).toBe("max-age=31536000");
+    expect(r.headers.get("x-robots-tag")).toBeNull();
+    const local = await app().request("http://localhost/page", {}, { ENVIRONMENT: "development", SEARCH_INDEXING: "on" });
+    expect(local.headers.get("strict-transport-security")).toBeNull();
+  });
+
+  it("works on read-only responses", async () => {
+    const r = await app().request("https://site.test/asset", {}, { ENVIRONMENT: "production", SEARCH_INDEXING: "on" });
+    expect(r.status).toBe(302);
+    expect(r.headers.get("x-frame-options")).toBe("DENY");
+  });
+
+  it("a preview tells search engines not to index anything", async () => {
+    const r = await app().request("https://preview.workers.dev/page", {}, { ENVIRONMENT: "production", SEARCH_INDEXING: "off" });
+    expect(r.headers.get("x-robots-tag")).toBe("noindex, nofollow");
+  });
+});

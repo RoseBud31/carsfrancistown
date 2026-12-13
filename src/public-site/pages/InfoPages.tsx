@@ -10,7 +10,7 @@ import { settings } from "../site";
 import { useTitle } from "../lib/page";
 import { contentPageApi } from "../../shared/page-data";
 import { Markdown } from "../components/Markdown";
-import { NotFoundPage } from "./NotFoundPage";
+import { LoadErrorPage, NotFoundPage } from "./NotFoundPage";
 
 const C = site.contact;
 
@@ -28,7 +28,7 @@ export function ContentPage() {
       </div>
     );
   }
-  if (state.status === "error") return <NotFoundPage />;
+  if (state.status === "error") return state.code === 404 ? <NotFoundPage /> : <LoadErrorPage code={state.code} />;
   const p = state.data;
   return (
     <article className="wrap pt-6 pb-(--section-gap-s) lg:pt-10">

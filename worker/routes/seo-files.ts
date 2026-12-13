@@ -7,6 +7,7 @@ import type { AppEnv } from "../types";
 import { LISTING_TYPE_PATH, LISTING_TYPES, type ListingType } from "../../src/shared/constants";
 import { LIVE } from "../lib/cards";
 import { cacheKey, execCtx, forBrowser, fromCache, getVersions, toCache } from "../lib/edge-cache";
+import { indexingAllowed } from "../lib/security-headers";
 
 export const seoFiles = new Hono<AppEnv>();
 
@@ -17,10 +18,15 @@ export function siteUrl(c: Context<AppEnv>): string {
   return c.env.ENVIRONMENT === "development" || !c.env.SITE_URL ? origin : c.env.SITE_URL.replace(/\/+$/, "");
 }
 
+// A preview (SEARCH_INDEXING not "on") asks search engines to stay out entirely.
 seoFiles.get("/robots.txt", (c) =>
-  c.text(`User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\n\nSitemap: ${siteUrl(c)}/sitemap.xml\n`, 200, {
-    "cache-control": "public, max-age=3600",
-  }),
+  c.text(
+    indexingAllowed(c.env)
+      ? `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\n\nSitemap: ${siteUrl(c)}/sitemap.xml\n`
+      : "User-agent: *\nDisallow: /\n",
+    200,
+    { "cache-control": "public, max-age=3600" },
+  ),
 );
 
 type Entry = { loc: string; lastmod?: number };

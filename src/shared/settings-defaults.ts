@@ -180,6 +180,7 @@ export interface PublicSettings {
   social: SocialSettings;
   announcement: AnnouncementSettings;
   seo: Pick<SeoSettings, "siteName" | "titleTemplate">;
+  chat: Pick<ChatSettings, "enabled" | "assistantName" | "welcome">;
 }
 
 /** Theme colours that must be hex (#rrggbb). */

@@ -11,7 +11,7 @@ import { dealerTitle, dealersTitle } from "../../shared/seo";
 import { dealerApi, dealersApi } from "../../shared/page-data";
 import { CARD_GRID, ListingCard, ListingCardSkeleton } from "../components/ListingCard";
 import { ContactList } from "../components/ContactButtons";
-import { NotFoundPage } from "./NotFoundPage";
+import { LoadErrorPage, NotFoundPage } from "./NotFoundPage";
 
 const D = site.dealers;
 const L = site.labels;
@@ -96,7 +96,7 @@ export function DealerPage() {
   if (state.status === "loading") return <DealerSkeleton />;
   if (state.status === "error") {
     if (state.code === 410) return <DealerGonePage gone={state.data as DealerGone} />;
-    return <NotFoundPage />;
+    return state.code === 404 ? <NotFoundPage /> : <LoadErrorPage code={state.code} />;
   }
 
   const { dealer: d, items } = state.data;

@@ -11,11 +11,12 @@ import { AdminLayout } from "./AdminLayout";
 import { HomeScreen } from "./screens/HomeScreen";
 import { UsersScreen } from "./screens/UsersScreen";
 import { AuditScreen } from "./screens/AuditScreen";
+import { ReportsScreen } from "./screens/ReportsScreen";
 import { AdvertsScreen } from "./adverts/AdvertsScreen";
 import { AdvertFormScreen } from "./adverts/AdvertForm";
 import { BinScreen } from "./adverts/BinScreen";
 import { DealerScreen, DealersScreen, NewDealerScreen } from "./dealers/DealersScreen";
-import { ComingLater, Forbidden, NotFound } from "./screens/Placeholders";
+import { Forbidden, NotFound } from "./screens/Placeholders";
 
 const SettingsRoutes = lazy(() => import("./settings/SettingsRoutes"));
 
@@ -54,7 +55,7 @@ export function AdminApp() {
           <Route path="dealers/new" element={<Guard need="dealers.manage"><NewDealerScreen /></Guard>} />
           <Route path="dealers/:id" element={<Guard need="dealers.manage"><DealerScreen /></Guard>} />
           <Route path="bin" element={<Guard need="adverts.manage"><BinScreen /></Guard>} />
-          <Route path="reports" element={<Guard need="reports.basic"><ComingLater title="Reports" phase={9} /></Guard>} />
+          <Route path="reports" element={<Guard need="reports.basic"><ReportsScreen /></Guard>} />
           <Route path="users" element={<Guard need="users.manage"><UsersScreen /></Guard>} />
           <Route path="settings/*" element={<Guard need="settings.manage"><Suspense fallback={<p className="text-muted">Loading</p>}><SettingsRoutes /></Suspense></Guard>} />
           <Route path="audit" element={<Guard need="audit.view"><AuditScreen /></Guard>} />

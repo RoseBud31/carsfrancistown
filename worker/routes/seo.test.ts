@@ -13,7 +13,7 @@ import { HOME_API, listingApi, searchApi } from "../../src/shared/page-data";
 
 const SITE = "https://carsfrancistown.com";
 const ctx = { waitUntil: () => {}, passThroughOnException: () => {}, props: {} } as unknown as ExecutionContext;
-let env: { DB: ReturnType<typeof fakeD1>; ENVIRONMENT: string; SITE_URL: string };
+let env: { DB: ReturnType<typeof fakeD1>; ENVIRONMENT: string; SITE_URL: string; SEARCH_INDEXING: string };
 let n = 0;
 
 function add(v: Partial<Record<string, unknown>> & { title: string }) {
@@ -40,7 +40,7 @@ async function page(path: string): Promise<PageModel> {
 const ld = (p: PageModel, type: string) => p.jsonLd.find((x) => (x as { "@type": string })["@type"] === type) as Record<string, any> | undefined;
 
 beforeEach(() => {
-  env = { DB: fakeD1(), ENVIRONMENT: "production", SITE_URL: SITE };
+  env = { DB: fakeD1(), ENVIRONMENT: "production", SITE_URL: SITE, SEARCH_INDEXING: "on" };
   n = 0;
   env.DB.sqlite.exec(`
     INSERT INTO dealers (id, slug, name, type, phone_1, location, about, created_at, updated_at) VALUES
@@ -191,6 +191,12 @@ describe("sitemap and robots", () => {
     expect(txt).toContain("Disallow: /admin");
     expect(txt).toContain("Disallow: /api/");
     expect(txt).toContain(`Sitemap: ${SITE}/sitemap.xml`);
+  });
+
+  it("a preview (indexing off) keeps every crawler out", async () => {
+    env.SEARCH_INDEXING = "off";
+    const txt = await (await seoFiles.request("http://localhost/robots.txt", {}, env, ctx)).text();
+    expect(txt).toBe("User-agent: *\nDisallow: /\n");
   });
 });
 

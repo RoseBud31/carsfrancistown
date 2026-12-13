@@ -77,6 +77,12 @@ export function StickyContactBar({ contacts, message }: { contacts: ContactNumbe
     io.observe(footer);
     return () => io.disconnect();
   }, []);
+  // Lets the chat button sit above the bar while it is showing.
+  const shown = !hidden && Boolean(call || wa);
+  useEffect(() => {
+    document.documentElement.toggleAttribute("data-dock", shown);
+    return () => document.documentElement.removeAttribute("data-dock");
+  }, [shown]);
   if (!call && !wa) return null;
   return (
     <>

@@ -61,7 +61,8 @@ export function storedValue(section: SettingsSection, value: unknown): string {
 }
 
 /** What public pages get: no chat instructions, FAQ or system values. */
-export function publicSettings({ settings: s, version }: LoadedSettings): PublicSettings {
+/** chatReady: the AI key is set, so the chat can show when the Owner turns it on. */
+export function publicSettings({ settings: s, version }: LoadedSettings, chatReady = false): PublicSettings {
   return {
     version,
     theme: s.theme,
@@ -70,6 +71,7 @@ export function publicSettings({ settings: s, version }: LoadedSettings): Public
     social: s.social,
     announcement: s.announcement,
     seo: { siteName: s.seo.siteName, titleTemplate: s.seo.titleTemplate },
+    chat: { enabled: chatReady && s.chat.enabled, assistantName: s.chat.assistantName, welcome: s.chat.welcome },
   };
 }
 

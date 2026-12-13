@@ -539,3 +539,181 @@
 .ssr a {
   text-decoration: underline;
 }
+
+/* AI chat (brief 12): the floating button and its window. The button is ink,
+   not yellow, so it never competes with an advert's WhatsApp button; inside
+   the window the send button is the one yellow. */
+@layer components {
+  .chat-fab {
+    position: fixed;
+    right: max(16px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    z-index: var(--z-sticky);
+    box-shadow: var(--shadow-card);
+  }
+  .chat-fab[hidden] {
+    display: none;
+  }
+  /* Above the sticky Call / WhatsApp bar on an advert, on small screens. */
+  /* Just the icon there, so it covers less of the advert. */
+  @media (width < 64rem) {
+    html[data-dock] .chat-fab {
+      bottom: calc(84px + env(safe-area-inset-bottom));
+      width: 52px;
+      padding: 0;
+    }
+    html[data-dock] .chat-fab-label {
+      display: none;
+    }
+  }
+  .chat-title {
+    flex: 1;
+    min-width: 0;
+    max-width: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font: 500 var(--text-md) / 1.3 var(--font-body);
+    letter-spacing: normal;
+  }
+
+  /* Full screen on phones; a panel in the corner from 40rem up. */
+  .chat-panel {
+    width: 100%;
+    max-width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  .chat-panel::backdrop {
+    background: oklch(from var(--color-ink) l c h / 0.2);
+  }
+  .chat-panel[open] {
+    animation: chat-in var(--dur-short) var(--ease-out);
+  }
+  @media (width >= 40rem) {
+    .chat-panel {
+      inset: auto max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) auto;
+      width: 24rem;
+      height: min(40rem, calc(100dvh - 32px));
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      outline: 1px solid var(--color-rule);
+    }
+  }
+  @keyframes chat-in {
+    from {
+      transform: translateY(12px);
+      opacity: 0;
+    }
+  }
+
+  .icon-btn {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: var(--radius-control);
+    color: var(--color-ink);
+    cursor: pointer;
+    transition: background-color var(--dur-short) var(--ease-out);
+  }
+  .icon-btn:hover {
+    background: var(--color-paper-2);
+  }
+
+  .chat-msg {
+    max-width: 88%;
+    padding: 10px 14px;
+    border-radius: var(--radius-card);
+    overflow-wrap: break-word;
+  }
+  .chat-msg-bot {
+    align-self: flex-start;
+    background: var(--color-paper-2);
+  }
+  .chat-msg-user {
+    align-self: flex-end;
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .chat-msg-bot:has(.chat-card) {
+    max-width: 100%;
+    width: 100%;
+  }
+  .chat-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    min-height: 56px;
+    padding-block: 8px;
+    text-decoration: none;
+    transition: background-color var(--dur-short) var(--ease-out);
+  }
+  .chat-card:hover {
+    background: var(--color-paper-3);
+  }
+  .stock-link {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .chat-typing {
+    display: flex;
+    gap: 4px;
+    padding-block: 8px;
+  }
+  .chat-typing span {
+    width: 6px;
+    height: 6px;
+    border-radius: var(--radius-pill);
+    background: var(--color-muted);
+    animation: chat-dot 1s var(--ease-in-out) infinite;
+  }
+  .chat-typing span:nth-child(2) {
+    animation-delay: 0.15s;
+  }
+  .chat-typing span:nth-child(3) {
+    animation-delay: 0.3s;
+  }
+  @keyframes chat-dot {
+    50% {
+      opacity: 0.25;
+    }
+  }
+
+  .chat-input {
+    flex: 1;
+    min-height: 48px;
+    max-height: 9rem;
+    padding: 12px 0;
+    border: 0;
+    border-bottom: 1px solid var(--color-muted);
+    background: transparent;
+    color: var(--color-ink);
+    font: inherit;
+    resize: none;
+    field-sizing: content;
+  }
+  .chat-input:focus-visible {
+    outline: 2px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+  .chat-send {
+    min-height: 48px;
+    width: 48px;
+    padding: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chat-panel[open],
+    .chat-typing span {
+      animation: none;
+    }
+  }
+}

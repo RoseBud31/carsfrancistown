@@ -41,7 +41,7 @@ export function iconLinks(s: SiteSettings): string {
   ].join("");
 }
 
-export function headHtml(loaded: LoadedSettings): string {
+export function headHtml(loaded: LoadedSettings, chatReady = false): string {
   const s = loaded.settings;
   const font = FONTS[s.theme.font] ?? FONTS["radio-canada"];
   return [
@@ -53,7 +53,7 @@ export function headHtml(loaded: LoadedSettings): string {
     iconLinks(s),
     `<link rel="manifest" href="/manifest.webmanifest">`,
     s.seo.gscVerification ? `<meta name="google-site-verification" content="${attr(s.seo.gscVerification)}">` : "",
-    `<script id="site-settings" type="application/json">${scriptJson(publicSettings(loaded))}</script>`,
+    `<script id="site-settings" type="application/json">${scriptJson(publicSettings(loaded, chatReady))}</script>`,
   ].join("");
 }
 
@@ -96,11 +96,11 @@ export function injectPage(
   res: Response,
   loaded: LoadedSettings,
   page: PageModel,
-  opts: { pageUrl: string },
+  opts: { pageUrl: string; chatReady?: boolean },
 ): Response {
   const s = loaded.settings;
   const head =
-    headHtml(loaded) +
+    headHtml(loaded, opts.chatReady) +
     pageHead(page, s.seo.siteName, opts.pageUrl) +
     `<script id="initial-data" type="application/json">${scriptJson(page.data)}</script>` +
     analyticsTag(s.seo.analyticsToken);

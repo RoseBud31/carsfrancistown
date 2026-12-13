@@ -3,6 +3,7 @@ import { Outlet, useLocation, useNavigationType } from "react-router";
 import { SiteHeader } from "./components/SiteHeader";
 import { SiteFooter } from "./components/SiteFooter";
 import { SmartLink } from "./components/SmartLink";
+import { ChatLauncher } from "./components/ChatLauncher";
 import { settings } from "./site";
 
 /** The Owner's announcement bar (on/off, text, optional link, brand colour or dark). */
@@ -48,6 +49,7 @@ export function PublicLayout() {
         <Outlet />
       </main>
       <SiteFooter />
+      <ChatLauncher />
     </div>
   );
 }

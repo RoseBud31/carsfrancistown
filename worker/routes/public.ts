@@ -316,3 +316,25 @@ publicApi.get("/pages/:slug", async (c) => {
   return page ? c.json(page) : c.json(notFound, 404);
 });
 
+
+const monthKey = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Gaborone", year: "numeric", month: "2-digit" });
+
+/**
+ * Counts a view of a live advert (reports, brief 8.6). The advert page calls
+ * this once per visit. Same-site only and rate-limited, like search.
+ */
+publicApi.post("/views/:stock", rateLimit("SEARCH_LIMITER"), async (c) => {
+  if (c.req.header("origin") !== new URL(c.req.url).origin) return c.body(null, 403);
+  const stock = /^CF-\d{5,}$/.exec(c.req.param("stock"))?.[0];
+  if (!stock) return c.body(null, 400);
+  const month = monthKey.format(Date.now()).slice(0, 7);
+  await c.env.DB.batch([
+    c.env.DB.prepare("UPDATE listings SET views = views + 1 WHERE stock_number = ? AND status = 'active'").bind(stock),
+    c.env.DB.prepare(
+      `INSERT INTO listing_views (listing_id, month, views)
+         SELECT id, ?, 1 FROM listings WHERE stock_number = ? AND status = 'active'
+       ON CONFLICT (listing_id, month) DO UPDATE SET views = views + 1`,
+    ).bind(month, stock),
+  ]);
+  return c.body(null, 204);
+});

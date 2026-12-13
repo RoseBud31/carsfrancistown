@@ -44,3 +44,21 @@ export function NotFoundPage() {
     </div>
   );
 }
+
+/**
+ * The page's data didn't load (no signal, or the server had a problem). Not a
+ * 404: the page may well exist, so it offers to try again.
+ */
+export function LoadErrorPage({ code }: { code: number }) {
+  return (
+    <div className="wrap py-(--section-gap-s)" role="alert">
+      <h1 className="max-w-[16ch] text-display-s leading-none">{code === 429 ? "Please wait a moment" : "This page didn't load"}</h1>
+      <p className="lead mt-4 max-w-[44ch]">
+        {code === 429 ? site.labels.rateLimited : "Check your connection and try again."}
+      </p>
+      <button type="button" className="btn btn-ink mt-8" onClick={() => window.location.reload()}>
+        {site.labels.tryAgain}
+      </button>
+    </div>
+  );
+}

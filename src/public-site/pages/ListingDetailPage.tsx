@@ -20,11 +20,23 @@ import { ListingCard } from "../components/ListingCard";
 import { ContactList, ContactNumbers, StickyContactBar } from "../components/ContactButtons";
 import { SaveButton } from "../components/SaveButton";
 import { SearchBox } from "../components/SearchBox";
-import { NotFoundPage } from "./NotFoundPage";
+import { LoadErrorPage, NotFoundPage } from "./NotFoundPage";
 import { advertTitle } from "../../shared/seo";
 import { listingApi } from "../../shared/page-data";
 
 const L = site.labels;
+
+/** Counts one view per advert per visit, for the Owner's reports. */
+function countView(stock: string) {
+  const key = `cf-viewed:${stock}`;
+  try {
+    if (sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key, "1");
+  } catch {
+    /* private mode: count it anyway */
+  }
+  void fetch(`/api/public/views/${encodeURIComponent(stock)}`, { method: "POST", keepalive: true }).catch(() => {});
+}
 
 export function ListingDetailPage() {
   const { stock = "" } = useParams();
@@ -34,12 +46,13 @@ export function ListingDetailPage() {
     if (state.status !== "ok") return;
     document.title = pageTitle(advertTitle(site, state.data));
     recent.add(state.data.stock_number);
+    countView(state.data.stock_number);
   }, [state]);
 
   if (state.status === "loading") return <DetailSkeleton />;
   if (state.status === "error") {
     if (state.code === 410) return <GonePage gone={state.data as ListingGone} />;
-    return <NotFoundPage />;
+    return state.code === 404 ? <NotFoundPage /> : <LoadErrorPage code={state.code} />;
   }
 
   return <ListingDetailView it={state.data} />;

@@ -12,6 +12,7 @@
     "cf-typegen": "wrangler types worker/worker-configuration.d.ts --strict-vars false",
     "db:migrate:local": "wrangler d1 migrations apply DB --local",
     "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
+    "backup": "tsx scripts/backup.ts",
     "seed": "tsx scripts/seed.ts",
     "backfill:medium": "tsx scripts/backfill-medium.ts",
     "setup": "npm run db:migrate:local && npm run seed",

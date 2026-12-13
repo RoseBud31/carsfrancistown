@@ -15,6 +15,7 @@ import { uploadsApi } from "./admin-uploads";
 import { settingsApi } from "./admin-settings";
 import { pagesApi } from "./admin-pages";
 import { listsApi } from "./admin-lists";
+import { reportsApi } from "./admin-reports";
 
 export const adminApi = new Hono<AppEnv>();
 
@@ -78,6 +79,7 @@ adminApi.route("/dealers", dealersApi);
 adminApi.route("/listings", listingsApi);
 adminApi.route("/uploads", uploadsApi);
 adminApi.route("/settings", settingsApi);
+adminApi.route("/reports", reportsApi);
 adminApi.route("/pages", pagesApi);
 adminApi.route("/lists", listsApi);
 

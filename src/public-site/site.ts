@@ -24,6 +24,7 @@ export const settings = {
   social: mergeText(d.social, injected.social),
   announcement: mergeText(d.announcement, injected.announcement),
   seo: mergeText({ siteName: d.seo.siteName, titleTemplate: d.seo.titleTemplate }, injected.seo),
+  chat: mergeText({ enabled: false, assistantName: d.chat.assistantName, welcome: d.chat.welcome }, injected.chat),
 };
 
 /** All site text: defaults with the Owner's changes. */

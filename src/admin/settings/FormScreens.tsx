@@ -5,7 +5,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { formatPhone } from "../../shared/phone";
 import { SOCIAL_NETWORKS } from "../../shared/settings-defaults";
 import { Field, inputProps } from "../ui";
-import { ImageSlot, MoveButtons, SaveBar, ScreenHead, Toggle, move, shrinkPhoto, useSection, type Section } from "./shared";
+import { ImageSlot, MoveButtons, SaveBar, ScreenHead, Toggle, move, shrinkPhoto, useChatStatus, useSection, type Section } from "./shared";
 
 /** Any section's draft, loosely typed for the field helpers below. */
 type Loose = { draft: object; errors: Record<string, string>; set: (field: never, value: never) => void };
@@ -175,16 +175,25 @@ export function ChatScreen() {
   const faq = s.draft.faq;
   const id = useId();
   const setFaq = (next: typeof faq) => s.set("faq", next);
+  const status = useChatStatus();
   return (
     <div className="flex flex-col gap-10">
       <ScreenHead title="AI chat" intro="The chat assistant on the public site. It answers from live adverts and the questions and answers below." />
       <div className="flex max-w-[44rem] flex-col gap-6">
+        {!status.ready && (
+          <p role="status" className="border-l-4 border-ink bg-paper-2 px-4 py-3">
+            The AI service key hasn't been added yet, so the chat stays hidden on the site even when switched on. The README explains how to add it.
+          </p>
+        )}
+        <p className="text-sm text-muted tabular-nums">
+          Messages today: {status.today} of {s.draft.dailyCap}
+        </p>
         <Toggle checked={s.draft.enabled} onChange={(v) => s.set("enabled", v)}>
           Show the chat on the site
         </Toggle>
         <Text s={s} field="assistantName" label="Assistant name" />
         <Text s={s} field="welcome" label="Welcome message" rows={2} />
-        <NumberField s={s} field="dailyCap" label="Most chats a day" hint="Keeps costs in check. When it's reached, the chat says to call or WhatsApp instead." min={0} max={20000} />
+        <NumberField s={s} field="dailyCap" label="Most chat messages a day" hint="Keeps costs in check. When it's reached, the chat says to call or WhatsApp instead. 0 stops the chat." min={0} max={20000} />
         <Text s={s} field="instructions" label="Extra instructions (optional)" rows={4} hint="For example: always mention we're open on Saturdays" />
 
         <fieldset>

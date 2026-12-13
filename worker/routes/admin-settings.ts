@@ -19,8 +19,14 @@ settingsApi.use("*", requirePermission("settings.manage"));
 const sectionOf = (v: string): SettingsSection | null => ((SETTINGS_SECTIONS as readonly string[]).includes(v) ? (v as SettingsSection) : null);
 
 settingsApi.get("/", async (c) => {
-  const { settings, version } = await loadSettings(c.env.DB);
-  return c.json({ values: settings, defaults: SETTINGS_DEFAULTS, version });
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Gaborone" }).format(Date.now());
+  const [{ settings, version }, usage] = await Promise.all([
+    loadSettings(c.env.DB),
+    c.env.DB.prepare("SELECT messages FROM chat_usage WHERE day = ?").bind(today).first<{ messages: number }>(),
+  ]);
+  // ready: the AI key is set, so the chat can actually show when switched on.
+  const chat = { ready: Boolean(c.env.AI_API_KEY), today: usage?.messages ?? 0 };
+  return c.json({ values: settings, defaults: SETTINGS_DEFAULTS, version, chat });
 });
 
 /** Deletes site images that no section points at any more. */

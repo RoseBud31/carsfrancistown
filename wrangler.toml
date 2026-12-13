@@ -17,8 +17,10 @@ run_worker_first = ["/*", "!/assets/*", "!/fonts/*", "!/brand/*", "!/favicon.svg
 [[d1_databases]]
 binding = "DB"
 database_name = "carsfrancistown"
-# Replace with the id printed by `wrangler d1 create carsfrancistown` before deploying.
-database_id = "00000000-0000-0000-0000-000000000000"
+# Live database (Western Europe, the closest region to Botswana).
+database_id = "bf452691-4bdd-4ecb-b40d-99d684ba3cc3"
+# Local development keeps its own database under this id (.wrangler/state).
+preview_database_id = "00000000-0000-0000-0000-000000000000"
 migrations_dir = "migrations"
 
 [[r2_buckets]]
@@ -32,12 +34,16 @@ crons = ["0 0 * * *"]
 [vars]
 ENVIRONMENT = "production"
 # Cloudflare Access (Zero Trust) team domain, e.g. "yourteam.cloudflareaccess.com"
-ACCESS_TEAM_DOMAIN = ""
+ACCESS_TEAM_DOMAIN = "red-wood-3423.cloudflareaccess.com"
 # The Access application's AUD tag
-ACCESS_AUD = ""
+ACCESS_AUD = "496b3ce78ebb6001e352223c05f9fa99cb6ba00f458e047fbf8313f88b2d1e03"
 # First owner account, created automatically on first login
-OWNER_EMAIL = ""
-SITE_URL = "https://carsfrancistown.com"
+OWNER_EMAIL = "carsfrancistown@gmail.com"
+# The preview address until the domain is bought; then "https://carsfrancistown.com" (README, Launch).
+SITE_URL = "https://carsfrancistown.carsfrancistown.workers.dev"
+# "on" only on the live domain. Anything else (a preview) tells search engines
+# to stay away: robots.txt disallows everything and pages send noindex.
+SEARCH_INDEXING = "off"
 # OpenAI-compatible chat provider (Groq by default). Set AI_API_KEY as a secret:
 #   wrangler secret put AI_API_KEY
 AI_BASE_URL = "https://api.groq.com/openai/v1"

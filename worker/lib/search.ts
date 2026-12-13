@@ -14,7 +14,7 @@ const SEARCH_JOINS = `${CARD_JOINS}
   LEFT JOIN body_types bt ON bt.id = l.body_type_id`;
 
 /** LIKE pattern for a word, with %, _ and \ escaped (used with ESCAPE '\'). */
-function likeWord(w: string) {
+export function likeWord(w: string) {
   return `%${w.replace(/[\\%_]/g, (ch) => `\\${ch}`)}%`;
 }
 
