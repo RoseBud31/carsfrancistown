@@ -4,8 +4,13 @@ name = "carsfrancistown"
 main = "worker/index.ts"
 compatibility_date = "2026-11-01"
 
-# Custom domain (uncomment when deploying; see README)
-# routes = [{ pattern = "carsfrancistown.com", custom_domain = true }]
+# The live domain. www redirects to it (worker/lib/security-headers.ts). The
+# workers.dev preview keeps working but is never indexed (only SITE_URL's host is).
+routes = [
+  { pattern = "carsfrancistown.com", custom_domain = true },
+  { pattern = "www.carsfrancistown.com", custom_domain = true },
+]
+workers_dev = true
 
 [assets]
 binding = "ASSETS"
@@ -39,8 +44,8 @@ ACCESS_TEAM_DOMAIN = "red-wood-3423.cloudflareaccess.com"
 ACCESS_AUD = "496b3ce78ebb6001e352223c05f9fa99cb6ba00f458e047fbf8313f88b2d1e03"
 # First owner account, created automatically on first login
 OWNER_EMAIL = "carsfrancistown@gmail.com"
-# The preview address until the domain is bought; then "https://carsfrancistown.com" (README, Launch).
-SITE_URL = "https://carsfrancistown.carsfrancistown.workers.dev"
+# The site's public address: canonical links, sitemap, WhatsApp previews.
+SITE_URL = "https://carsfrancistown.com"
 # "on" only on the live domain. Anything else (a preview) tells search engines
 # to stay away: robots.txt disallows everything and pages send noindex.
 SEARCH_INDEXING = "off"

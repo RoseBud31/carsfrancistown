@@ -137,18 +137,24 @@ who have signed in are deactivated, not deleted, so their history stays.
 account `npx wrangler login` signed in to. Database changes go first:
 `npm run db:migrate:remote`, then `npm run deploy`.
 
-### The preview (now)
+### Where it runs
 
-Until the domain is bought, the site runs on its free `workers.dev` address:
+The site is live on **carsfrancistown.com** (the domain is registered at Namecheap, with
+Cloudflare's nameservers, in the same Cloudflare account as the Worker):
 
-- `SITE_URL` in `wrangler.toml` is that address, so links and WhatsApp previews point at it.
-- `SEARCH_INDEXING = "off"`: `robots.txt` blocks everything and every response sends
-  `X-Robots-Tag: noindex`, so the preview and its demo adverts never show up on Google.
+- `routes` in `wrangler.toml` attach `carsfrancistown.com` and `www.carsfrancistown.com`
+  to the Worker as custom domains. The Worker sends http to https and www to the
+  address without www (`wwwRedirect` in lib/security-headers.ts).
+- `SITE_URL` is `https://carsfrancistown.com`: canonical links, the sitemap and WhatsApp
+  previews use it.
+- The `workers.dev` address still works (useful for testing), but only `SITE_URL`'s host
+  may ever be indexed, so it never shows up on Google as a copy of the site.
+- `SEARCH_INDEXING = "off"` until the demo content is gone (Launch, below): `robots.txt`
+  blocks everything and every response sends `X-Robots-Tag: noindex`.
 - The live database is in Western Europe (`weur`), the closest D1 region to Botswana.
   Local development keeps its own database (`preview_database_id`), so `npm run dev`
   never touches live data.
-- The edge cache (lib/edge-cache.ts) only works on a custom domain, so the preview is a
-  little slower than the real site will be.
+- The edge cache (lib/edge-cache.ts) works on the custom domain only.
 
 ### Setting up on a new Cloudflare account
 
@@ -174,16 +180,17 @@ migrating it), copy the photos (for example with `rclone`, or by re-uploading), 
 
 ### Launch on carsfrancistown.com
 
-1. Buy the domain and add it to the same Cloudflare account (Websites, Add a site, then
-   change the nameservers where it was bought).
-2. In `wrangler.toml`: uncomment the `routes` line, set
-   `SITE_URL = "https://carsfrancistown.com"` and `SEARCH_INDEXING = "on"`.
-3. In Access, add the `admin` and `api/admin` paths on `carsfrancistown.com` to the
-   application (step 2 of the sign-in section), and remove the `workers.dev` ones.
-4. Remove the demo content: in the dashboard, delete each demo dealer and choose
+Done: the domain is bought and on Cloudflare, attached to the Worker, and `SITE_URL`
+points at it. Still to do:
+
+1. In Access, add the `admin` and `api/admin` paths on `carsfrancistown.com` to the
+   application (step 2 of the sign-in section). Once signing in there works, remove the
+   `workers.dev` ones.
+2. Remove the demo content: in the dashboard, delete each demo dealer and choose
    "also delete all their adverts". That deletes their photos too.
-5. `npm run deploy`. Then in Google Search Console add the site, paste the verification
-   code in Settings, SEO, and submit `https://carsfrancistown.com/sitemap.xml`.
+3. Set `SEARCH_INDEXING = "on"` in `wrangler.toml` and `npm run deploy`. Then in Google
+   Search Console add the site, paste the verification code in Settings, SEO, and submit
+   `https://carsfrancistown.com/sitemap.xml`.
 
 ## AI chat
 

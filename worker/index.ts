@@ -15,11 +15,12 @@ import { buildPage, type ApiFetch } from "./lib/seo-page";
 import { cacheKey, execCtx, forBrowser, fromCache, getVersions, toCache } from "./lib/edge-cache";
 import { seoFiles, siteUrl } from "./routes/seo-files";
 import { chatApi } from "./routes/chat";
-import { securityHeaders } from "./lib/security-headers";
+import { securityHeaders, wwwRedirect } from "./lib/security-headers";
 
 const app = new Hono<AppEnv>();
 
 app.use("*", securityHeaders());
+app.use("*", wwwRedirect());
 
 app.get("/api/health", async (c) => {
   const row = await c.env.DB.prepare("SELECT value FROM app_meta WHERE key = 'data_version'").first<{ value: number }>();

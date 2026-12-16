@@ -35,9 +35,36 @@ export const SECURITY_HEADERS: Record<string, string> = {
   "cross-origin-opener-policy": "same-origin",
 };
 
-/** Search engines may index the site only when SEARCH_INDEXING is "on" (the live domain, not a preview). */
-export function indexingAllowed(env: Pick<Env, "SEARCH_INDEXING">): boolean {
-  return env.SEARCH_INDEXING === "on";
+/**
+ * Search engines may index the site only when SEARCH_INDEXING is "on", and only
+ * on the address in SITE_URL: the workers.dev preview keeps answering after
+ * launch and must not show up on Google as a copy of the real site.
+ */
+export function indexingAllowed(env: Pick<Env, "SEARCH_INDEXING" | "SITE_URL">, requestUrl: string): boolean {
+  if (env.SEARCH_INDEXING !== "on") return false;
+  if (!env.SITE_URL) return true;
+  try {
+    return new URL(requestUrl).host === new URL(env.SITE_URL).host;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * One address for the site: http goes to https, and www.carsfrancistown.com
+ * (or any www. address) goes to the address without www. Local development
+ * runs on plain http and is left alone.
+ */
+export function wwwRedirect(): MiddlewareHandler<AppEnv> {
+  return async (c, next) => {
+    const url = new URL(c.req.url);
+    const toHttps = url.protocol === "http:" && c.env.ENVIRONMENT !== "development";
+    const toApex = url.hostname.startsWith("www.");
+    if (!toHttps && !toApex) return next();
+    if (toHttps) url.protocol = "https:";
+    if (toApex) url.hostname = url.hostname.slice(4);
+    return c.redirect(url.toString(), 301);
+  };
 }
 
 export function securityHeaders(): MiddlewareHandler<AppEnv> {
@@ -54,7 +81,7 @@ export function securityHeaders(): MiddlewareHandler<AppEnv> {
     }
     const https = new URL(c.req.url).protocol === "https:";
     if (https && !dev) res.headers.set("strict-transport-security", "max-age=31536000");
-    if (!indexingAllowed(c.env)) res.headers.set("x-robots-tag", "noindex, nofollow");
+    if (!indexingAllowed(c.env, c.req.url)) res.headers.set("x-robots-tag", "noindex, nofollow");
     c.res = res;
   };
 }

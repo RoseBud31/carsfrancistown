@@ -21,7 +21,7 @@ export function siteUrl(c: Context<AppEnv>): string {
 // A preview (SEARCH_INDEXING not "on") asks search engines to stay out entirely.
 seoFiles.get("/robots.txt", (c) =>
   c.text(
-    indexingAllowed(c.env)
+    indexingAllowed(c.env, c.req.url)
       ? `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\n\nSitemap: ${siteUrl(c)}/sitemap.xml\n`
       : "User-agent: *\nDisallow: /\n",
     200,

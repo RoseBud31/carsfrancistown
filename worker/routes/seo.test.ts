@@ -187,15 +187,20 @@ describe("sitemap and robots", () => {
   });
 
   it("robots.txt keeps crawlers out of the dashboard and API and points at the sitemap", async () => {
-    const txt = await (await seoFiles.request("http://localhost/robots.txt", {}, env, ctx)).text();
+    const txt = await (await seoFiles.request(`${SITE}/robots.txt`, {}, env, ctx)).text();
     expect(txt).toContain("Disallow: /admin");
     expect(txt).toContain("Disallow: /api/");
     expect(txt).toContain(`Sitemap: ${SITE}/sitemap.xml`);
   });
 
+  it("with indexing on, the preview address still keeps crawlers out", async () => {
+    const txt = await (await seoFiles.request("https://carsfrancistown.carsfrancistown.workers.dev/robots.txt", {}, env, ctx)).text();
+    expect(txt).toBe("User-agent: *\nDisallow: /\n");
+  });
+
   it("a preview (indexing off) keeps every crawler out", async () => {
     env.SEARCH_INDEXING = "off";
-    const txt = await (await seoFiles.request("http://localhost/robots.txt", {}, env, ctx)).text();
+    const txt = await (await seoFiles.request(`${SITE}/robots.txt`, {}, env, ctx)).text();
     expect(txt).toBe("User-agent: *\nDisallow: /\n");
   });
 });

@@ -3,11 +3,12 @@
 import { describe, expect, it } from "vitest";
 import { Hono } from "hono";
 import type { AppEnv } from "../types";
-import { securityHeaders } from "./security-headers";
+import { securityHeaders, wwwRedirect } from "./security-headers";
 
 function app() {
   const a = new Hono<AppEnv>();
   a.use("*", securityHeaders());
+  a.use("*", wwwRedirect());
   a.get("/page", (c) => c.html("<p>hi</p>"));
   // Like ASSETS.fetch(): a response whose headers can't be changed.
   a.get("/asset", () => {
@@ -42,6 +43,28 @@ describe("security headers", () => {
     const r = await app().request("https://site.test/asset", {}, { ENVIRONMENT: "production", SEARCH_INDEXING: "on" });
     expect(r.status).toBe(302);
     expect(r.headers.get("x-frame-options")).toBe("DENY");
+  });
+
+  it("only the SITE_URL address may be indexed, so the preview never competes with it", async () => {
+    const env = { ENVIRONMENT: "production", SEARCH_INDEXING: "on", SITE_URL: "https://carsfrancistown.com" };
+    expect((await app().request("https://carsfrancistown.com/page", {}, env)).headers.get("x-robots-tag")).toBeNull();
+    const preview = await app().request("https://carsfrancistown.carsfrancistown.workers.dev/page", {}, env);
+    expect(preview.headers.get("x-robots-tag")).toBe("noindex, nofollow");
+  });
+
+  it("sends www to the address without www, keeping the path", async () => {
+    const r = await app().request("https://www.carsfrancistown.com/parts?cat=engines", {}, { ENVIRONMENT: "production" });
+    expect(r.status).toBe(301);
+    expect(r.headers.get("location")).toBe("https://carsfrancistown.com/parts?cat=engines");
+    expect(r.headers.get("x-content-type-options")).toBe("nosniff");
+  });
+
+  it("sends http to https in production, but not in local development", async () => {
+    const r = await app().request("http://www.carsfrancistown.com/vehicles", {}, { ENVIRONMENT: "production" });
+    expect(r.status).toBe(301);
+    expect(r.headers.get("location")).toBe("https://carsfrancistown.com/vehicles");
+    const local = await app().request("http://localhost/page", {}, { ENVIRONMENT: "development" });
+    expect(local.status).toBe(200);
   });
 
   it("a preview tells search engines not to index anything", async () => {

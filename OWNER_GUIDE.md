@@ -92,10 +92,10 @@ Every table has **Download CSV** for Excel or Google Sheets.
 
 ## Before launch
 
-The site is on a temporary preview address until the carsfrancistown.com domain is bought. The preview has demo dealers and adverts, and is hidden from Google. Before launch:
+The site is live on carsfrancistown.com, but it still has the demo dealers and adverts, so it is hidden from Google for now. Before launch:
 
-1. Your developer connects the domain and turns on Google indexing.
-2. Delete the demo dealers in **Dealers**, choosing to delete their adverts too.
-3. Upload your logo in **Theme and branding**, and fill in **Contact details**, **Social links** and the **Pages**.
-4. Add your staff in **Users**.
-5. Add your AI service key and questions and answers for the AI chat, then switch it on.
+1. Delete the demo dealers in **Dealers**, choosing to delete their adverts too.
+2. Upload your logo in **Theme and branding**, and fill in **Contact details**, **Social links** and the **Pages**.
+3. Add your staff in **Users**.
+4. Add your AI service key and questions and answers for the AI chat, then switch it on.
+5. Tell your developer it's ready, so they can let Google find the site.
