@@ -87,6 +87,7 @@ const PARTS = [
   { title: "New tyres: all sizes in stock", photo: "parts-tyres", price: null, description: "Budget and premium tyres for cars, bakkies and SUVs. Fitting and balancing while you wait." },
   { title: "Toyota Hilux GD-6 spares", photo: "parts-spares", price: null, description: "Filters, brake pads, shocks, clutch kits and body parts for the Hilux GD-6 range." },
   { title: "Car batteries from P 950", photo: "parts-battery", price: 950, description: "Batteries for most vehicles with free testing and fitting." },
+  { title: "Toyota 1KD-FTV 3.0 D-4D engine", photo: "parts-engine", photos: 2, price: 27500, description: "Used 3.0 D-4D diesel engine for the Hilux, Fortuner and Prado. Tested before sale and sold complete with injectors and turbo. Fitting can be arranged at our Galo workshop." },
 ];
 
 const FEATURE_KEYS = ["air-conditioning", "power-steering", "central-locking", "electric-windows", "airbags", "abs", "bluetooth", "usb-aux", "alloy-wheels", "reverse-camera", "cruise-control", "tow-bar-tow-package", "canopy", "diff-lock", "leather-seats", "touchscreen", "parking-sensors"];
@@ -347,7 +348,7 @@ async function main() {
         status: lc.status, published_at: lc.published, renewed_at: lc.renewed, last_listed_at: lc.listed, expires_at: lc.expires,
         expired_at: lc.expiredAt, purge_at: lc.purgeAt, views: between(0, 150),
         created_by: staffId, updated_by: staffId, created_at: lc.published, updated_at: lc.published,
-      }, { key: p.photo, label: p.title, sub: "Francistown Spares & Tyres", kind: "parts", count: 1 });
+      }, { key: p.photo, label: p.title, sub: "Francistown Spares & Tyres", kind: "parts", count: p.photos ?? 1 });
       i++;
     }
 

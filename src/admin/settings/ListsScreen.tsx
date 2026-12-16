@@ -62,15 +62,13 @@ export function ListsScreen() {
         intro="The choices in the advert form and the site's filters. Renaming keeps every web address the same. Hide an item to take it out of the form; adverts that already use it keep it."
       />
 
-      <div className="-mx-4 overflow-x-auto px-4 no-scrollbar sm:mx-0 sm:px-0">
-        <div className="segments w-max" role="group" aria-label="List">
-          {TABS.map((t) => (
-            <label key={t.id}>
-              <input type="radio" name={`${id}-tab`} checked={tab === t.id} onChange={() => setTab(t.id)} />
-              <span>{t.label}</span>
-            </label>
-          ))}
-        </div>
+      <div className="segments flex-wrap" role="group" aria-label="List">
+        {TABS.map((t) => (
+          <label key={t.id}>
+            <input type="radio" name={`${id}-tab`} checked={tab === t.id} onChange={() => setTab(t.id)} />
+            <span>{t.label}</span>
+          </label>
+        ))}
       </div>
 
       {parentList && (
@@ -97,7 +95,8 @@ export function ListsScreen() {
           <ol className="border-t border-rule">
             {items.map((item, i) => (
               <Row
-                key={item.id}
+                // Ids repeat across lists (a brand and a model can both be 5), so the tab is part of the key.
+                key={`${tab}-${item.id}`}
                 item={item}
                 usedLabel={meta.usedLabel(item.used)}
                 move={
@@ -145,14 +144,14 @@ function Row({
     setEditing(false);
   };
   return (
-    <li className="flex min-h-14 flex-wrap items-center gap-x-3 gap-y-1 border-b border-rule py-1">
+    <li className="flex min-h-14 items-center gap-x-2 border-b border-rule py-1 sm:gap-x-3">
       {move}
       {editing ? (
-        <form onSubmit={submit} className="flex flex-1 items-center gap-1">
+        <form onSubmit={submit} className="flex min-w-0 flex-1 items-center gap-1">
           <label htmlFor={id} className="sr-only">
             New name for {item.name}
           </label>
-          <input id={id} className="input flex-1" value={name} maxLength={60} autoFocus onChange={(e) => setName(e.target.value)} />
+          <input id={id} className="input min-w-0 flex-1" value={name} maxLength={60} autoFocus onChange={(e) => setName(e.target.value)} />
           <button type="submit" className="grid size-11 place-items-center" aria-label="Save name">
             <Check className="size-4" strokeWidth={1.75} aria-hidden />
           </button>
@@ -170,15 +169,18 @@ function Row({
         </form>
       ) : (
         <>
-          <span className={`min-w-0 flex-1 ${item.is_hidden ? "text-muted" : ""}`}>
-            {item.name}
-            {item.is_hidden && <span className="ml-2 text-sm">(hidden)</span>}
+          {/* Name over its count on a phone, side by side from sm up. */}
+          <span className="min-w-0 flex-1 py-2 sm:flex sm:items-baseline sm:gap-3">
+            <span className={`block break-words sm:flex-1 ${item.is_hidden ? "text-muted" : ""}`}>
+              {item.name}
+              {item.is_hidden && <span className="ml-2 text-sm">(hidden)</span>}
+            </span>
+            <span className="block text-sm text-muted tabular-nums">{usedLabel}</span>
           </span>
-          <span className="text-sm text-muted tabular-nums">{usedLabel}</span>
-          <button type="button" className="grid size-11 place-items-center" aria-label={`Rename ${item.name}`} onClick={() => setEditing(true)}>
+          <button type="button" className="grid size-11 shrink-0 place-items-center" aria-label={`Rename ${item.name}`} onClick={() => setEditing(true)}>
             <Pencil className="size-4" strokeWidth={1.75} aria-hidden />
           </button>
-          <button type="button" className="btn btn-line btn-sm w-[4.5rem]" onClick={() => onHide(!item.is_hidden)} aria-label={`${item.is_hidden ? "Show" : "Hide"} ${item.name}`}>
+          <button type="button" className="btn btn-line btn-sm w-[4.5rem] shrink-0" onClick={() => onHide(!item.is_hidden)} aria-label={`${item.is_hidden ? "Show" : "Hide"} ${item.name}`}>
             {item.is_hidden ? "Show" : "Hide"}
           </button>
         </>

@@ -44,7 +44,11 @@ const SUBJECTS = {
   "parts-tyres": 'intitle:tyres intitle:shop',
   "parts-spares": 'intitle:"auto parts"',
   "parts-battery": 'intitle:"car battery"',
+  "parts-engine": 'intitle:Toyota intitle:1KD-FTV intitle:engine',
 };
+
+// Subjects that are meant to show an engine, so the "engine" skip word does not apply.
+const ENGINE_SUBJECTS = new Set(["parts-engine"]);
 
 const PER_SUBJECT = 3;
 
@@ -66,7 +70,7 @@ function stripHtml(s = "") {
   return s.replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
 }
 
-async function candidates(query) {
+async function candidates(query, key) {
   const data = await api({
     action: "query",
     generator: "search",
@@ -87,7 +91,8 @@ async function candidates(query) {
     if (ii.mime !== "image/jpeg") continue;
     if (ii.width < 1600 || ii.width < ii.height * 1.2) continue; // landscape, big enough
     if (!ALLOWED.test(license)) continue;
-    if (SKIP.test(p.title)) continue;
+    const skipped = p.title.match(SKIP);
+    if (skipped && !(ENGINE_SUBJECTS.has(key) && /^engine$/i.test(skipped[1]))) continue;
     out.push({
       title: p.title,
       url: ii.thumburl ?? ii.url,
@@ -117,7 +122,7 @@ for (const [key, query] of Object.entries(SUBJECTS)) {
     continue;
   }
   try {
-    const found = (await candidates(query)).slice(0, PER_SUBJECT);
+    const found = (await candidates(query, key)).slice(0, PER_SUBJECT);
     if (!found.length) {
       console.log(`${key}: nothing suitable found`);
       continue;

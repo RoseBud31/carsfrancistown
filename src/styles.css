@@ -278,6 +278,8 @@
     gap: var(--space-3xs);
   }
   .segments label {
+    /* Contains the hidden radio, so it can't widen the page from inside a scroller. */
+    position: relative;
     border-radius: var(--radius-control);
     display: inline-flex;
     align-items: center;
