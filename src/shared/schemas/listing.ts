@@ -72,7 +72,10 @@ export const listingInputSchema = z
       if (!v.title) need("title", "Enter a title, e.g. 24/7 breakdown mechanic");
       if (!v.service_category_id) need("service_category_id", "Choose the kind of service");
     }
-    if (v.type === "parts_offer" && !v.title) need("title", "Enter a title, e.g. Hilux GD-6 spares");
+    if (v.type === "parts_offer") {
+      if (!v.title) need("title", "Enter a title, e.g. Hilux GD-6 spares");
+      if (!v.service_category_id) need("service_category_id", "Choose the category");
+    }
     const photoIds = v.photos.map((p) => ("id" in p ? `i${p.id}` : `u${p.upload}`));
     if (new Set(photoIds).size !== photoIds.length) need("photos", "A photo is listed twice");
   });
@@ -95,8 +98,8 @@ export function applyType(v: ListingData): ListingData {
   }
   if (v.type !== "rental") out.price_per_day = null;
   if (v.type === "rental") out.price = null;
+  if (v.type !== "service" && v.type !== "parts_offer") out.service_category_id = null;
   if (v.type !== "service") {
-    out.service_category_id = null;
     out.available_24_7 = false;
     out.area_served = null;
   }
@@ -189,6 +192,7 @@ export interface Lookups {
   brands: { id: number; name: string; models: { id: number; name: string }[] }[];
   body_types: { id: number; name: string }[];
   service_categories: { id: number; name: string }[];
+  part_categories: { id: number; name: string }[];
   feature_groups: { id: number; name: string; features: { id: number; name: string }[] }[];
   max_photos: number;
   can_add_brands: boolean;

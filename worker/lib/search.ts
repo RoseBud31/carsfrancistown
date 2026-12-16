@@ -119,7 +119,20 @@ export async function facets(db: D1Database, type: ListingType, now: number): Pr
         WHERE ${LIVE} AND l.type = ? GROUP BY m.id ORDER BY m.name`),
     option("bt.slug", "bt.name", "JOIN body_types bt ON bt.id = l.body_type_id", "bt.id", "bt.sort_order, bt.name"),
     option("d.slug", "d.name", "", "d.id"),
-    option("sc.slug", "sc.name", "JOIN service_categories sc ON sc.id = l.service_category_id", "sc.id", "sc.sort_order, sc.name"),
+    // Every visible category of this kind, empty ones too, so a new category
+    // (e.g. Engines) has its page before its first advert. Hidden categories
+    // still show while they have live adverts.
+    db
+      .prepare(
+        `SELECT sc.slug AS value, sc.name AS label, count(l.id) AS count
+           FROM service_categories sc
+           LEFT JOIN (listings l JOIN dealers d ON d.id = l.dealer_id)
+                  ON l.service_category_id = sc.id AND ${LIVE} AND l.type = ?
+          WHERE sc.kind = ?
+          GROUP BY sc.id HAVING sc.is_hidden = 0 OR count(l.id) > 0
+          ORDER BY sc.sort_order, sc.name`,
+      )
+      .bind(now, type, type === "parts_offer" ? "parts" : "service"),
     option("l.area_served", "l.area_served", "", "l.area_served HAVING l.area_served IS NOT NULL AND l.area_served <> ''"),
     option("l.transmission", "l.transmission", "", "l.transmission HAVING l.transmission IS NOT NULL"),
     option("l.fuel", "l.fuel", "", "l.fuel HAVING l.fuel IS NOT NULL"),
@@ -147,7 +160,7 @@ export async function facets(db: D1Database, type: ListingType, now: number): Pr
     models: isVehicle ? byBrand : {},
     bodies: type === "vehicle_sale" ? opts(bodies) : [],
     dealers: opts(dealers),
-    categories: type === "service" ? opts(cats) : [],
+    categories: type === "service" || type === "parts_offer" ? opts(cats) : [],
     areas: type === "service" ? opts(areas) : [],
     gears: isVehicle ? opts(gears) : [],
     fuels: type === "vehicle_sale" ? opts(fuels) : [],

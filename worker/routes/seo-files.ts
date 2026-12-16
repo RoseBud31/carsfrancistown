@@ -33,7 +33,7 @@ type Entry = { loc: string; lastmod?: number };
 
 export async function sitemapEntries(db: D1Database, base: string): Promise<Entry[]> {
   const t = Date.now();
-  const [listings, dealers, pages] = await db.batch([
+  const [listings, dealers, pages, cats] = await db.batch([
     db
       .prepare(
         `SELECT l.stock_number, l.type, max(l.updated_at, l.published_at, coalesce(l.renewed_at, 0)) AS lastmod
@@ -42,6 +42,14 @@ export async function sitemapEntries(db: D1Database, base: string): Promise<Entr
       .bind(t),
     db.prepare("SELECT slug, updated_at FROM dealers WHERE is_active = 1 ORDER BY id"),
     db.prepare("SELECT slug, updated_at FROM pages WHERE is_published = 1 ORDER BY slug"),
+    // Category pages (/services?cat=towing, /parts?cat=engines) that have live adverts.
+    db
+      .prepare(
+        `SELECT l.type, sc.slug, max(max(l.updated_at, l.published_at, coalesce(l.renewed_at, 0))) AS lastmod
+           FROM listings l JOIN dealers d ON d.id = l.dealer_id JOIN service_categories sc ON sc.id = l.service_category_id
+          WHERE ${LIVE} AND l.type IN ('service', 'parts_offer') GROUP BY l.type, sc.id ORDER BY l.type, sc.sort_order`,
+      )
+      .bind(t),
   ]);
   const ads = listings.results as { stock_number: string; type: ListingType; lastmod: number }[];
   const newest = (type?: ListingType) =>
@@ -50,6 +58,10 @@ export async function sitemapEntries(db: D1Database, base: string): Promise<Entr
   return [
     { loc: `${base}/`, lastmod: newest() },
     ...LISTING_TYPES.map((type) => ({ loc: `${base}/${LISTING_TYPE_PATH[type]}`, lastmod: newest(type) })),
+    ...(cats.results as { type: ListingType; slug: string; lastmod: number }[]).map((c) => ({
+      loc: `${base}/${LISTING_TYPE_PATH[c.type]}?cat=${encodeURIComponent(c.slug)}`,
+      lastmod: c.lastmod,
+    })),
     { loc: `${base}/dealers`, lastmod: ds.reduce<number | undefined>((m, d) => Math.max(m ?? 0, d.updated_at), undefined) },
     { loc: `${base}/contact` },
     ...ads.map((a) => ({ loc: `${base}/${LISTING_TYPE_PATH[a.type]}/${a.stock_number}`, lastmod: a.lastmod })),

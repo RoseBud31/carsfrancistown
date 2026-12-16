@@ -40,11 +40,12 @@ async function canAddBrands(c: Context<AppEnv>): Promise<boolean> {
 
 listingsApi.get("/lookups", async (c) => {
   const db = c.env.DB;
-  const [brands, models, bodies, cats, groups, features] = await db.batch([
+  const [brands, models, bodies, cats, partCats, groups, features] = await db.batch([
     db.prepare("SELECT id, name FROM brands WHERE is_hidden = 0 ORDER BY sort_order, name"),
     db.prepare("SELECT id, brand_id, name FROM models WHERE is_hidden = 0 ORDER BY name"),
     db.prepare("SELECT id, name FROM body_types WHERE is_hidden = 0 ORDER BY sort_order, name"),
-    db.prepare("SELECT id, name FROM service_categories WHERE is_hidden = 0 ORDER BY sort_order, name"),
+    db.prepare("SELECT id, name FROM service_categories WHERE is_hidden = 0 AND kind = 'service' ORDER BY sort_order, name"),
+    db.prepare("SELECT id, name FROM service_categories WHERE is_hidden = 0 AND kind = 'parts' ORDER BY sort_order, name"),
     db.prepare("SELECT id, name FROM feature_groups WHERE is_hidden = 0 ORDER BY sort_order, name"),
     db.prepare("SELECT id, group_id, name FROM features WHERE is_hidden = 0 ORDER BY sort_order, name"),
   ]);
@@ -65,6 +66,7 @@ listingsApi.get("/lookups", async (c) => {
     brands: (brands.results as { id: number; name: string }[]).map((b) => ({ ...b, models: byBrand.get(b.id) ?? [] })),
     body_types: bodies.results as Lookups["body_types"],
     service_categories: cats.results as Lookups["service_categories"],
+    part_categories: partCats.results as Lookups["part_categories"],
     feature_groups: (groups.results as { id: number; name: string }[])
       .map((g) => ({ ...g, features: byGroup.get(g.id) ?? [] }))
       .filter((g) => g.features.length),
@@ -339,8 +341,12 @@ async function check(c: Context<AppEnv>, input: ListingData, listingId: number |
   if (data.body_type_id && !(await db.prepare("SELECT 1 FROM body_types WHERE id = ?").bind(data.body_type_id).first())) {
     throw new Refused("body_type_id", "Choose the body type again");
   }
-  if (data.service_category_id && !(await db.prepare("SELECT 1 FROM service_categories WHERE id = ?").bind(data.service_category_id).first())) {
-    throw new Refused("service_category_id", "Choose the kind of service again");
+  if (data.service_category_id) {
+    // Services take a service category, parts adverts a parts category.
+    const kind = data.type === "parts_offer" ? "parts" : "service";
+    if (!(await db.prepare("SELECT 1 FROM service_categories WHERE id = ? AND kind = ?").bind(data.service_category_id, kind).first())) {
+      throw new Refused("service_category_id", kind === "parts" ? "Choose the category again" : "Choose the kind of service again");
+    }
   }
   data.feature_ids = [...new Set(data.feature_ids)];
   if (data.feature_ids.length) {

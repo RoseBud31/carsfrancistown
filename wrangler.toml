@@ -44,8 +44,9 @@ SITE_URL = "https://carsfrancistown.carsfrancistown.workers.dev"
 # "on" only on the live domain. Anything else (a preview) tells search engines
 # to stay away: robots.txt disallows everything and pages send noindex.
 SEARCH_INDEXING = "off"
-# OpenAI-compatible chat provider (Groq by default). Set AI_API_KEY as a secret:
-#   wrangler secret put AI_API_KEY
+# The Owner adds the AI chat key in the dashboard (Site settings, AI chat); it is
+# encrypted with the DATA_KEY secret (see README). These and an AI_API_KEY secret
+# are only a developer fallback, used when no key is saved in the dashboard.
 AI_BASE_URL = "https://api.groq.com/openai/v1"
 AI_MODEL = "llama-3.1-8b-instant"
 

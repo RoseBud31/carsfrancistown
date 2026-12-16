@@ -5,14 +5,18 @@ import { createContext, useContext, useEffect, useId, useState, type ReactNode }
 import { Link } from "react-router";
 import { ArrowDown, ArrowUp, ImageUp, Trash2 } from "lucide-react";
 import type { SettingsSection, SiteSettings } from "../../shared/settings-defaults";
+import type { AiKeyInfo } from "../../shared/ai-providers";
 import { api, ApiError } from "../api";
 import { Modal } from "../ui";
 
-type ChatStatus = { ready: boolean; today: number };
+/** The AI key's state; the key itself never reaches the browser. */
+export type KeyStatus = { key: AiKeyInfo | null; envKey: boolean; canStore: boolean };
+type ChatStatus = KeyStatus & { ready: boolean; today: number };
 type Store = {
   values: SiteSettings;
   defaults: SiteSettings;
   chat: ChatStatus;
+  setKeyStatus: (k: KeyStatus) => void;
   set: <K extends SettingsSection>(section: K, value: SiteSettings[K]) => void;
 };
 
@@ -29,12 +33,15 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   if (error) return <p role="alert" className="text-error">{error}</p>;
   if (!data) return <p className="text-muted">Loading settings</p>;
   const set: Store["set"] = (section, value) => setData((d) => (d ? { ...d, values: { ...d.values, [section]: value } } : d));
-  return <SettingsContext.Provider value={{ ...data, set }}>{children}</SettingsContext.Provider>;
+  const setKeyStatus = (k: KeyStatus) =>
+    setData((d) => (d ? { ...d, chat: { ...d.chat, ...k, ready: Boolean(k.key) || k.envKey } } : d));
+  return <SettingsContext.Provider value={{ ...data, set, setKeyStatus }}>{children}</SettingsContext.Provider>;
 }
 
 /** Whether the AI key is set, and today's chat message count. */
-export function useChatStatus(): ChatStatus {
-  return useStore().chat;
+export function useChatStatus(): ChatStatus & { setKeyStatus: (k: KeyStatus) => void } {
+  const s = useStore();
+  return { ...s.chat, setKeyStatus: s.setKeyStatus };
 }
 
 function useStore(): Store {

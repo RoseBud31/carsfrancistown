@@ -204,7 +204,10 @@ export function toPreview(
     transmission: vehicle ? v.transmission : null,
     fuel: vehicle ? v.fuel : null,
     available_24_7: v.type === "service" && v.available_24_7 ? 1 : 0,
-    service_category: v.type === "service" ? (lookups.service_categories.find((c) => c.id === v.service_category_id)?.name ?? null) : null,
+    service_category:
+      v.type === "service" || v.type === "parts_offer"
+        ? ([...lookups.service_categories, ...lookups.part_categories].find((c) => c.id === v.service_category_id)?.name ?? null)
+        : null,
     area_served: v.type === "service" ? text(v.area_served) : null,
     published_at: when,
     renewed_at: existing?.renewed_at ?? null,

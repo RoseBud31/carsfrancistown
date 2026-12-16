@@ -93,7 +93,7 @@ app.all("*", async (c) => {
   const page = await buildPage(url, loaded.settings, siteUrl(c), api);
   if (page.redirect) return c.redirect(page.redirect, 301);
 
-  const out = injectPage(res, loaded, page, { pageUrl: `${siteUrl(c)}${url.pathname}${url.search}`, chatReady: Boolean(c.env.AI_API_KEY) });
+  const out = injectPage(res, loaded, page, { pageUrl: `${siteUrl(c)}${url.pathname}${url.search}`, chatReady: Boolean(c.env.AI_API_KEY) || Boolean(loaded.aiKeySaved) });
   toCache(execCtx(c), key, out);
   return forBrowser(out, "MISS");
 });

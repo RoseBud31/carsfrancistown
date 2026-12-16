@@ -17,6 +17,7 @@ interface Home {
   expiring: number;
   bin: number;
   dealers: number;
+  visitors: { today: number; month: number };
   activity: { id: number; action: string; summary: string | null; created_at: number; who: string }[];
 }
 
@@ -69,11 +70,12 @@ export function HomeScreen() {
           </p>
         )}
 
-        <ul className="mt-8 grid grid-cols-2 gap-px bg-rule sm:grid-cols-4">
-          <Stat label="Live adverts" value={live} to="/admin/adverts?status=active" detail={LISTING_TYPES.filter((t) => home.by_type[t]).map((t) => `${home.by_type[t]} ${LISTING_TYPE_LABELS[t].toLowerCase()}`).join(", ") || "None yet"} />
+        <ul className="mt-8 grid grid-cols-2 gap-px bg-rule lg:grid-cols-5">
+          <Stat wide label="Live adverts" value={live} to="/admin/adverts?status=active" detail={LISTING_TYPES.filter((t) => home.by_type[t]).map((t) => `${home.by_type[t]} ${LISTING_TYPE_LABELS[t].toLowerCase()}`).join(", ") || "None yet"} />
           <Stat label={`Ending in ${me.lifecycle.expiringSoonDays} days`} value={home.expiring} to="/admin/adverts?status=expiring&sort=expiring" />
           <Stat label="In the bin" value={home.bin} to="/admin/bin" />
           <Stat label="Active dealers" value={home.dealers} to="/admin/dealers" />
+          <Stat label="Visitors today" value={home.visitors.today} to="/admin/reports" detail={`${home.visitors.month.toLocaleString("en-US")} this month`} />
         </ul>
       </section>
 
@@ -186,9 +188,9 @@ export function HomeScreen() {
   );
 }
 
-function Stat({ label, value, to, detail }: { label: string; value: number; to: string; detail?: string }) {
+function Stat({ label, value, to, detail, wide }: { label: string; value: number; to: string; detail?: string; wide?: boolean }) {
   return (
-    <li className="flex">
+    <li className={`flex${wide ? " col-span-2 lg:col-span-1" : ""}`}>
       <Link to={to} className="flex w-full flex-col bg-paper p-4 transition-colors duration-(--dur-short) hover:bg-paper-2 sm:p-5">
         <span className="font-display text-3xl leading-none font-bold tabular-nums">{value.toLocaleString("en-US")}</span>
         <span className="mt-1 text-sm font-medium">{label}</span>

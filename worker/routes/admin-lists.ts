@@ -1,5 +1,5 @@
 // Managed lists (Owner, brief 3.4): brands, models, body types, service
-// categories, feature groups and features. The Owner can add, rename, reorder
+// categories, parts categories, feature groups and features. The Owner can add, rename, reorder
 // and hide items. Nothing is deleted: hiding keeps an item on old adverts but
 // removes it from the advert form. Slugs and feature
 // keys never change on rename, so saved searches and links keep working.
@@ -21,11 +21,18 @@ const LISTS = {
   brands: { table: "brands", slug: "slug", parent: null, ordered: true, noun: "brand", usage: "SELECT brand_id AS id, count(*) AS n FROM listings WHERE status <> 'deleted' GROUP BY brand_id" },
   models: { table: "models", slug: "slug", parent: "brand_id", ordered: false, noun: "model", usage: "SELECT model_id AS id, count(*) AS n FROM listings WHERE status <> 'deleted' GROUP BY model_id" },
   body_types: { table: "body_types", slug: "slug", parent: null, ordered: true, noun: "body type", usage: "SELECT body_type_id AS id, count(*) AS n FROM listings WHERE status <> 'deleted' GROUP BY body_type_id" },
-  service_categories: { table: "service_categories", slug: "slug", parent: null, ordered: true, noun: "service category", usage: "SELECT service_category_id AS id, count(*) AS n FROM listings WHERE status <> 'deleted' GROUP BY service_category_id" },
+  service_categories: { table: "service_categories", slug: "slug", parent: null, ordered: true, kind: "service", noun: "service category", usage: "SELECT service_category_id AS id, count(*) AS n FROM listings WHERE status <> 'deleted' GROUP BY service_category_id" },
+  // Parts categories share the table (and listings.service_category_id) with
+  // service categories; the kind column keeps the two lists apart.
+  part_categories: { table: "service_categories", slug: "slug", parent: null, ordered: true, kind: "parts", noun: "parts category", usage: "SELECT service_category_id AS id, count(*) AS n FROM listings WHERE status <> 'deleted' GROUP BY service_category_id" },
   feature_groups: { table: "feature_groups", slug: "slug", parent: null, ordered: true, noun: "feature group", usage: "SELECT group_id AS id, count(*) AS n FROM features GROUP BY group_id" },
   features: { table: "features", slug: "key", parent: "group_id", ordered: true, noun: "feature", usage: "SELECT feature_id AS id, count(*) AS n FROM listing_features GROUP BY feature_id" },
 } as const;
 type ListName = keyof typeof LISTS;
+type ListDef = (typeof LISTS)[ListName] & { kind?: "service" | "parts" };
+const def = (l: ListName): ListDef => LISTS[l];
+/** Fixed SQL fragment limiting a shared table to one list's rows. */
+const kindSql = (l: ListName, glue: "WHERE" | "AND") => (def(l).kind ? ` ${glue} kind = '${def(l).kind}'` : "");
 const PARENT_TABLE = { brand_id: "brands", group_id: "feature_groups" } as const;
 
 const listOf = (v: string): ListName | null => (Object.hasOwn(LISTS, v) ? (v as ListName) : null);
@@ -50,7 +57,7 @@ listsApi.get("/", async (c) => {
   const names = Object.keys(LISTS) as ListName[];
   const res = await db.batch(
     names.flatMap((l) => [
-      db.prepare(`${selectSql(l)} ORDER BY ${LISTS[l].ordered ? "sort_order, " : ""}name`),
+      db.prepare(`${selectSql(l)}${kindSql(l, "WHERE")} ORDER BY ${LISTS[l].ordered ? "sort_order, " : ""}name`),
       db.prepare(LISTS[l].usage),
     ]),
   );
@@ -84,13 +91,14 @@ listsApi.post("/:list", async (c) => {
     .first();
   if (dupe) return c.json({ error: "invalid", message: `That ${d.noun} is already on the list`, fields: { name: `That ${d.noun} is already on the list` } }, 409);
 
-  const cols = [d.slug, "name", ...(d.parent ? [d.parent] : []), ...(d.ordered ? ["sort_order"] : [])];
-  const vals: (string | number)[] = [slug, v.name, ...(d.parent ? [v.parent_id!] : [])];
+  const kind = def(l).kind;
+  const cols = [d.slug, "name", ...(d.parent ? [d.parent] : []), ...(kind ? ["kind"] : []), ...(d.ordered ? ["sort_order"] : [])];
+  const vals: (string | number)[] = [slug, v.name, ...(d.parent ? [v.parent_id!] : []), ...(kind ? [kind] : [])];
   const orderExpr = d.ordered
-    ? `, (SELECT COALESCE(MAX(sort_order), 0) + 10 FROM ${d.table}${d.parent ? ` WHERE ${d.parent} = ?` : ""})`
+    ? `, (SELECT COALESCE(MAX(sort_order), 0) + 10 FROM ${d.table}${d.parent ? ` WHERE ${d.parent} = ?` : kindSql(l, "WHERE")})`
     : "";
   if (d.ordered && d.parent) vals.push(v.parent_id!);
-  const placeholders = [d.slug, "name", ...(d.parent ? [d.parent] : [])].map(() => "?").join(", ");
+  const placeholders = [d.slug, "name", ...(d.parent ? [d.parent] : []), ...(kind ? ["kind"] : [])].map(() => "?").join(", ");
   const [ins] = await db.batch([
     db.prepare(`INSERT INTO ${d.table} (${cols.join(", ")}) VALUES (${placeholders}${orderExpr}) RETURNING id`).bind(...vals),
     auditStmt(db, { userId: c.get("user").id, action: "list_add", entity: l, entityId: slug, summary: `Added ${d.noun} ${v.name}` }),
@@ -106,7 +114,7 @@ listsApi.patch("/:list/:id", async (c) => {
   const id = idParam(c);
   const v = await parseBody(c, patchSchema);
   const db = c.env.DB;
-  const row = await db.prepare(`${selectSql(l)} WHERE id = ?`).bind(id).first<Row>();
+  const row = await db.prepare(`${selectSql(l)} WHERE id = ?${kindSql(l, "AND")}`).bind(id).first<Row>();
   if (!row) return c.json({ error: "not_found" }, 404);
 
   if (v.name !== undefined && v.name !== row.name) {
@@ -140,7 +148,7 @@ listsApi.put("/:list/order", async (c) => {
   const { ids } = await parseBody(c, orderSchema);
   if (new Set(ids).size !== ids.length) return c.json({ error: "invalid", message: "Each item can appear once" }, 400);
   const db = c.env.DB;
-  const found = await db.prepare(`SELECT count(*) AS n FROM ${d.table} WHERE id IN (SELECT value FROM json_each(?))`).bind(JSON.stringify(ids)).first<{ n: number }>();
+  const found = await db.prepare(`SELECT count(*) AS n FROM ${d.table} WHERE id IN (SELECT value FROM json_each(?))${kindSql(l, "AND")}`).bind(JSON.stringify(ids)).first<{ n: number }>();
   if (found?.n !== ids.length) return c.json({ error: "invalid", message: "Some items no longer exist. Reload and try again." }, 400);
   await db.batch([
     ...ids.map((id, i) => db.prepare(`UPDATE ${d.table} SET sort_order = ? WHERE id = ?`).bind((i + 1) * 10, id)),

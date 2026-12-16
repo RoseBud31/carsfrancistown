@@ -11,7 +11,7 @@ import {
   type DealerType, type ListingType,
 } from "../../src/shared/constants";
 import { formatDate, formatEngine, formatMileage, formatPrice, formatPricePerDay } from "../../src/shared/format";
-import { readFilters } from "../../src/shared/search";
+import { readFilters, type Facets } from "../../src/shared/search";
 import { HOME_API, contentPageApi, dealerApi, dealersApi, facetsApi, listPages, listingApi, searchApi } from "../../src/shared/page-data";
 import * as seo from "../../src/shared/seo";
 import { photoSrcSet } from "../../src/shared/img";
@@ -246,27 +246,32 @@ export async function buildPage(url: URL, s: SiteSettings, siteUrl: string, api:
     const type = PATH_TYPE[first];
     const filters = readFilters(url.searchParams, type);
     const current = filters.page ?? 1;
-    const [, ...results] = await Promise.all([
-      get(facetsApi(type)),
+    const [fx, ...results] = await Promise.all([
+      get<Facets>(facetsApi(type)),
       ...listPages(current).map((p) => get<SearchResult>(searchApi(type, filters, p))),
     ]);
     const ok = results.every((r) => r.code === 200);
     const items = ok ? results.flatMap((r) => r.body.items) : [];
     const total = ok ? results[results.length - 1].body.total : 0;
-    const filtered = Object.keys(filters).some((k) => k !== "page");
-    const heading = t.lists[type].heading;
+    // A category on its own (/parts?cat=engines) is a page of its own: its
+    // own heading, title and canonical address. Other filters point to it.
+    const category = filters.cat && fx.code === 200 ? fx.body.categories.find((o) => o.value === filters.cat)?.label : undefined;
+    const filtered = Object.keys(filters).some((k) => k !== "page" && !(k === "cat" && category));
+    const heading = category ?? t.lists[type].heading;
+    const listPath = `/${first}${category ? `?cat=${encodeURIComponent(filters.cat!)}` : ""}`;
+    const pageLink = (n: number) => `${listPath}${category ? "&" : "?"}page=${n}`;
     const next = ok && (current - 1) * 24 + results[results.length - 1].body.items.length < total;
     return page({
-      title: seo.listTitle(t, type),
-      description: seo.listDescription(t, type),
-      // Filtered lists point to the plain list; pages of the plain list are their own pages.
-      canonical: abs(`/${first}${!filtered && current > 1 ? `?page=${current}` : ""}`),
+      title: seo.listTitle(t, type, category),
+      description: seo.listDescription(t, type, category),
+      // Filtered lists point to the plain list (or the category page); pages of those are their own pages.
+      canonical: abs(!filtered && current > 1 ? pageLink(current) : listPath),
       // The first two cards' photos (the app loads them eagerly on the first page).
       preload: current === 1 ? items.slice(0, 2).flatMap((it) => (it.thumb ? [{ href: `/img/${it.thumb}` }] : [])) : [],
-      jsonLd: [crumbs([[heading, `/${first}`]])],
+      jsonLd: [crumbs(category ? [[t.lists[type].heading, `/${first}`], [category, listPath]] : [[heading, `/${first}`]])],
       body:
         `<h1>${esc(heading)}</h1><p>${esc(plural(t.labels.resultCount, total))}</p>${cardList(items)}` +
-        (next && !filtered ? `<p><a href="/${first}?page=${current + 1}" rel="next">${esc(t.labels.loadMore)}</a></p>` : ""),
+        (next && !filtered ? `<p><a href="${esc(pageLink(current + 1))}" rel="next">${esc(t.labels.loadMore)}</a></p>` : ""),
     });
   }
 
@@ -363,7 +368,7 @@ export async function buildPage(url: URL, s: SiteSettings, siteUrl: string, api:
         ...(amount != null ? { offers: offer } : {}),
       };
     } else if (it.type === "parts_offer") {
-      item = { ...common, "@type": "Product", sku: it.stock_number, ...(it.brand ? { brand: { "@type": "Brand", name: it.brand } } : {}), offers: offer };
+      item = { ...common, "@type": "Product", sku: it.stock_number, ...(it.service_category ? { category: it.service_category } : {}), ...(it.brand ? { brand: { "@type": "Brand", name: it.brand } } : {}), offers: offer };
     } else {
       item = {
         ...common,

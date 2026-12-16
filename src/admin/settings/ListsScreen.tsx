@@ -1,4 +1,4 @@
-// Managed lists (brief 3.4): brands, models, body types, service categories,
+// Managed lists (brief 3.4): brands, models, body types, service and parts categories,
 // feature groups and features. Add, rename, reorder and hide. Nothing is
 // deleted: a hidden item stays on old adverts but leaves the advert form.
 import { useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
@@ -8,7 +8,7 @@ import { Field, inputProps } from "../ui";
 import { MoveButtons, ScreenHead, move } from "./shared";
 
 type Item = { id: number; name: string; slug: string; parent_id: number | null; sort_order: number; is_hidden: boolean; used: number };
-type ListName = "brands" | "models" | "body_types" | "service_categories" | "feature_groups" | "features";
+type ListName = "brands" | "models" | "body_types" | "service_categories" | "part_categories" | "feature_groups" | "features";
 type Lists = Record<ListName, Item[]>;
 
 const TABS: { id: ListName; label: string; noun: string; usedLabel: (n: number) => string; ordered: boolean }[] = [
@@ -16,6 +16,7 @@ const TABS: { id: ListName; label: string; noun: string; usedLabel: (n: number) 
   { id: "models", label: "Models", noun: "model", usedLabel: (n) => `${n} advert${n === 1 ? "" : "s"}`, ordered: false },
   { id: "body_types", label: "Body types", noun: "body type", usedLabel: (n) => `${n} advert${n === 1 ? "" : "s"}`, ordered: true },
   { id: "service_categories", label: "Service categories", noun: "category", usedLabel: (n) => `${n} advert${n === 1 ? "" : "s"}`, ordered: true },
+  { id: "part_categories", label: "Parts categories", noun: "category", usedLabel: (n) => `${n} advert${n === 1 ? "" : "s"}`, ordered: true },
   { id: "feature_groups", label: "Feature groups", noun: "group", usedLabel: (n) => `${n} feature${n === 1 ? "" : "s"}`, ordered: true },
   { id: "features", label: "Features", noun: "feature", usedLabel: (n) => `${n} advert${n === 1 ? "" : "s"}`, ordered: true },
 ];

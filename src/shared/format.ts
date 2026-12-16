@@ -29,6 +29,11 @@ const TZ = "Africa/Gaborone";
 const dateFmt = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: TZ });
 const dayKeyFmt = new Intl.DateTimeFormat("en-CA", { timeZone: TZ }); // YYYY-MM-DD
 
+/** The Botswana calendar day, "2026-12-15". */
+export function botswanaDay(ms: number): string {
+  return dayKeyFmt.format(ms);
+}
+
 /** "3 Dec 2026" */
 export function formatDate(ms: number): string {
   return dateFmt.format(ms);

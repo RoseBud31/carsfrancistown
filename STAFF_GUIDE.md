@@ -17,7 +17,7 @@ Tip: on your phone, open the dashboard and use **Add to Home Screen**, so it ope
 ![Dashboard home on a phone](docs/guide-images/staff-home.jpg)
 
 - **Post an advert** starts a new advert.
-- The numbers show how many adverts are live, how many end in the next few days, how many are in the expired bin, and how many dealers are active.
+- The numbers show how many adverts are live, how many end in the next few days, how many are in the expired bin, how many dealers are active, and how many people visited the site today and this month.
 - **Ending soon** lists adverts close to their end date. Tap **Renew** if the dealer has paid, or **WhatsApp dealer** to remind them. The message is written for you.
 - **Recent activity** shows what you changed lately.
 
@@ -28,7 +28,7 @@ Tip: on your phone, open the dashboard and use **Add to Home Screen**, so it ope
 An advert needs only **a dealer, a brand, a model, a price and one photo**. Everything else is optional.
 
 1. Tap **Post an advert**.
-2. Choose the **kind of advert**: For sale, Rental, Service or Parts. The form changes to suit.
+2. Choose the **kind of advert**: For sale, Rental, Service or Engines & parts. The form changes to suit. Services and engines & parts adverts also need a **category** (for example Towing, or Engines), which decides the page they appear on.
 3. Add photos:
    - **Take photo** opens the camera.
    - **Choose photos** picks from the gallery. You can pick several at once, up to 10.

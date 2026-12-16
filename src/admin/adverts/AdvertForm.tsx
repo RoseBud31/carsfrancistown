@@ -29,7 +29,7 @@ import {
 
 const SESSION_DEALER = "cf:last-dealer";
 const SESSION_BODY = "cf:last-body";
-const TYPE_SHORT: Record<ListingType, string> = { vehicle_sale: "For sale", rental: "Rental", service: "Service", parts_offer: "Parts" };
+const TYPE_SHORT: Record<ListingType, string> = { vehicle_sale: "For sale", rental: "Rental", service: "Service", parts_offer: "Engines & parts" };
 
 /** Loads what the form needs, then renders it. Keyed so "Post another" starts fresh. */
 export function AdvertFormScreen() {
@@ -305,7 +305,11 @@ function AdvertForm({ lookups, setLookups, dealers, setDealers, existing, copyFr
           <div className="flex flex-wrap gap-1.5" id={f("type")}>
             {LISTING_TYPES.map((t) => (
               <label key={t} className="chip">
-                <input type="radio" name={f("type-r")} checked={v.type === t} onChange={() => set("type", t)} />
+                <input type="radio" name={f("type-r")} checked={v.type === t} onChange={() => {
+                    set("type", t);
+                    // Service and parts categories are separate lists.
+                    if (v.service_category_id) set("service_category_id", null);
+                  }} />
                 {TYPE_SHORT[t]}
               </label>
             ))}
@@ -456,6 +460,17 @@ function AdvertForm({ lookups, setLookups, dealers, setDealers, existing, copyFr
                   <input {...inputProps(f("area_served"), errors.area_served)} type="text" value={v.area_served} onChange={(e) => set("area_served", e.target.value)} />
                 </Field>
               </>
+            )}
+            {v.type === "parts_offer" && (
+              <div id={f("service_category_id")} tabIndex={-1}>
+                <Chips
+                  legend="Category"
+                  options={lookups.part_categories.map((c) => ({ value: c.id, label: c.name }))}
+                  value={v.service_category_id}
+                  onChange={(x) => set("service_category_id", x)}
+                  error={errors.service_category_id ?? ""}
+                />
+              </div>
             )}
             <MoneyField id={f("price")} label="Price (optional)" value={v.price} onChange={(x) => set("price", x)} error={errors.price} />
             {photoField}

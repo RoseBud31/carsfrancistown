@@ -8,7 +8,7 @@ export const LISTING_TYPE_LABELS: Record<ListingType, string> = {
   vehicle_sale: "Vehicle for sale",
   rental: "Rental",
   service: "Service",
-  parts_offer: "Parts",
+  parts_offer: "Engines & parts",
 };
 
 /** Public URL section for each listing type, e.g. /vehicles/CF-00001 */

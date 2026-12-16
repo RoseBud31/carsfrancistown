@@ -87,7 +87,7 @@ export function ListingDetailView({ it, preview = false }: { it: ListingDetail; 
         <aside className="mt-6 lg:sticky lg:top-6 lg:col-span-5 lg:row-span-4 lg:mt-0 lg:self-start">
           <h1 className="max-w-[22ch] text-display-s leading-none">{it.title}</h1>
           {it.variant && <p className="lead mt-3 text-muted">{it.variant}</p>}
-          {it.type === "service" && it.service_category && <p className="lead mt-3 text-muted">{it.service_category}</p>}
+          {(it.type === "service" || it.type === "parts_offer") && it.service_category && <p className="lead mt-3 text-muted">{it.service_category}</p>}
 
           {price && <p className="figure-xl mt-6 text-price">{price}</p>}
           <p className="mt-3 text-sm text-muted">

@@ -99,7 +99,7 @@ export const FILTERS_BY_TYPE: Record<ListingType, readonly FilterKey[]> = {
   vehicle_sale: ["q", "brand", "model", "body", "dealer", "pmin", "pmax", "ymin", "ymax", "kmmin", "kmmax", "gear", "fuel", "drive", "f", "sort", "page"],
   rental: ["q", "brand", "dealer", "pmin", "pmax", "gear", "sort", "page"],
   service: ["q", "cat", "h24", "area", "dealer", "sort", "page"],
-  parts_offer: ["q", "dealer", "pmin", "pmax", "sort", "page"],
+  parts_offer: ["q", "cat", "dealer", "pmin", "pmax", "sort", "page"],
 };
 
 /**

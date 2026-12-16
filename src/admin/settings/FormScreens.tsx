@@ -5,6 +5,7 @@ import { Plus, Trash2 } from "lucide-react";
 import { formatPhone } from "../../shared/phone";
 import { SOCIAL_NETWORKS } from "../../shared/settings-defaults";
 import { Field, inputProps } from "../ui";
+import { AiKeyPanel } from "./AiKeyPanel";
 import { ImageSlot, MoveButtons, SaveBar, ScreenHead, Toggle, move, shrinkPhoto, useChatStatus, useSection, type Section } from "./shared";
 
 /** Any section's draft, loosely typed for the field helpers below. */
@@ -182,12 +183,13 @@ export function ChatScreen() {
       <div className="flex max-w-[44rem] flex-col gap-6">
         {!status.ready && (
           <p role="status" className="border-l-4 border-ink bg-paper-2 px-4 py-3">
-            The AI service key hasn't been added yet, so the chat stays hidden on the site even when switched on. The README explains how to add it.
+            Add an AI service key first. Until then the chat stays hidden on the site, even when switched on.
           </p>
         )}
         <p className="text-sm text-muted tabular-nums">
           Messages today: {status.today} of {s.draft.dailyCap}
         </p>
+        <AiKeyPanel />
         <Toggle checked={s.draft.enabled} onChange={(v) => s.set("enabled", v)}>
           Show the chat on the site
         </Toggle>

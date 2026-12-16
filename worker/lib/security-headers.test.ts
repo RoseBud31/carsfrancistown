@@ -33,6 +33,9 @@ describe("security headers", () => {
     expect(r.headers.get("x-robots-tag")).toBeNull();
     const local = await app().request("http://localhost/page", {}, { ENVIRONMENT: "development", SEARCH_INDEXING: "on" });
     expect(local.headers.get("strict-transport-security")).toBeNull();
+    // Vite's dev server needs inline scripts and a websocket: no CSP in local development.
+    expect(local.headers.get("content-security-policy")).toBeNull();
+    expect(local.headers.get("x-content-type-options")).toBe("nosniff");
   });
 
   it("works on read-only responses", async () => {

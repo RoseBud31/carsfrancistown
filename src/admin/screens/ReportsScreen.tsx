@@ -8,7 +8,7 @@ import { Chips } from "../ui";
 import { useMe } from "../AdminApp";
 import { can } from "../../shared/permissions";
 
-type MonthRow = { month: string; posted: number; renewed: number; expired: number; binned: number };
+type MonthRow = { month: string; posted: number; renewed: number; expired: number; binned: number; visitors: number };
 type Report = {
   months: MonthRow[];
   full: null | {
@@ -130,6 +130,14 @@ export function ReportsScreen() {
               rows={rows.map((r) => [monthName(r.month), n(r.posted), n(r.renewed), n(r.expired), n(r.binned)])}
               foot={["Total", total("posted"), total("renewed"), total("expired"), total("binned")]}
             />
+          </Section>
+
+          <Section
+            title="Visitors by month"
+            intro="Each browser that opens the site is counted once a day, so someone who comes back on three days counts three times. Nothing about the visitor is stored."
+            csv={csv("visitors")}
+          >
+            <Table head={["Month", "Visitors"]} rows={rows.map((r) => [monthName(r.month), n(r.visitors)])} foot={["Total", total("visitors")]} />
           </Section>
 
           {data.full && (

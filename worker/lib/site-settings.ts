@@ -10,20 +10,27 @@ import { diffText, mergeText, siteDefaults } from "../../src/shared/site-default
 export interface LoadedSettings {
   settings: SiteSettings;
   version: number;
+  /** An AI chat key is saved in the dashboard (saving or removing it bumps the version). */
+  aiKeySaved?: boolean;
 }
 
 /** Every section: saved values over the defaults, re-checked; a damaged row falls back to the defaults. */
 export async function loadSettings(db: D1Database): Promise<LoadedSettings> {
-  const [rows, meta] = await db.batch([
+  const [rows, meta, aiKey] = await db.batch([
     db.prepare(`SELECT key, value FROM settings WHERE key IN (${SETTINGS_SECTIONS.map(() => "?").join(", ")})`).bind(...SETTINGS_SECTIONS),
     db.prepare("SELECT value FROM app_meta WHERE key = 'settings_version'"),
+    db.prepare("SELECT 1 FROM app_secrets WHERE name = 'ai_key'"),
   ]);
   const saved = new Map((rows.results as { key: string; value: string }[]).map((r) => [r.key, r.value]));
   const out = {} as Record<SettingsSection, unknown>;
   for (const section of SETTINGS_SECTIONS) {
     out[section] = parseSection(section, saved.get(section));
   }
-  return { settings: out as unknown as SiteSettings, version: (meta.results[0] as { value: number } | undefined)?.value ?? 1 };
+  return {
+    settings: out as unknown as SiteSettings,
+    version: (meta.results[0] as { value: number } | undefined)?.value ?? 1,
+    aiKeySaved: aiKey.results.length > 0,
+  };
 }
 
 // Settings for a known version, kept in this Worker instance between requests.

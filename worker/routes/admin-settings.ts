@@ -10,6 +10,7 @@ import { deleteKeys } from "../lib/r2";
 import { parseBody } from "../lib/validate";
 import { changedFields, loadSettings, referencedAssets, storedValue } from "../lib/site-settings";
 import { SECTION_LABELS, SECTION_SCHEMAS } from "../../src/shared/settings-schema";
+import { aiKeyStatus } from "./admin-ai-key";
 import { SETTINGS_DEFAULTS, SETTINGS_SECTIONS, type SettingsSection, type SiteSettings } from "../../src/shared/settings-defaults";
 
 export const settingsApi = new Hono<AppEnv>();
@@ -20,12 +21,13 @@ const sectionOf = (v: string): SettingsSection | null => ((SETTINGS_SECTIONS as 
 
 settingsApi.get("/", async (c) => {
   const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Gaborone" }).format(Date.now());
-  const [{ settings, version }, usage] = await Promise.all([
+  const [{ settings, version }, usage, keyStatus] = await Promise.all([
     loadSettings(c.env.DB),
     c.env.DB.prepare("SELECT messages FROM chat_usage WHERE day = ?").bind(today).first<{ messages: number }>(),
+    aiKeyStatus(c.env, c.env.DB),
   ]);
-  // ready: the AI key is set, so the chat can actually show when switched on.
-  const chat = { ready: Boolean(c.env.AI_API_KEY), today: usage?.messages ?? 0 };
+  // ready: an AI key is set (dashboard or Worker secret), so the chat can actually show when switched on.
+  const chat = { ready: Boolean(keyStatus.key) || keyStatus.envKey, today: usage?.messages ?? 0, ...keyStatus };
   return c.json({ values: settings, defaults: SETTINGS_DEFAULTS, version, chat });
 });
 

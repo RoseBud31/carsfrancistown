@@ -13,6 +13,7 @@ import { CARD_COLUMNS, CARD_JOINS, LIVE, dealerContacts, parseContacts, toCard, 
 import { facets, search } from "../lib/search";
 import { rateLimit } from "../lib/rate-limit";
 import { apiCache } from "../lib/edge-cache";
+import { botswanaDay } from "../../src/shared/format";
 
 export const publicApi = new Hono<AppEnv>();
 
@@ -336,5 +337,19 @@ publicApi.post("/views/:stock", rateLimit("SEARCH_LIMITER"), async (c) => {
        ON CONFLICT (listing_id, month) DO UPDATE SET views = views + 1`,
     ).bind(month, stock),
   ]);
+  return c.body(null, 204);
+});
+
+/**
+ * Counts a visitor for the dashboard (one per browser per Botswana day; the
+ * site layout calls it once a day). Only a daily total is stored, nothing
+ * about the visitor. Same-site only and rate-limited, like search.
+ */
+publicApi.post("/visit", rateLimit("SEARCH_LIMITER"), async (c) => {
+  if (c.req.header("origin") !== new URL(c.req.url).origin) return c.body(null, 403);
+  const day = botswanaDay(Date.now());
+  await c.env.DB.prepare("INSERT INTO site_visits (day, visitors) VALUES (?, 1) ON CONFLICT (day) DO UPDATE SET visitors = visitors + 1")
+    .bind(day)
+    .run();
   return c.body(null, 204);
 });

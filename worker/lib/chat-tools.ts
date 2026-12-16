@@ -26,14 +26,14 @@ export const CHAT_TOOLS: ToolSpec[] = [
           type: {
             type: "string",
             enum: ["vehicle_sale", "rental", "service", "parts_offer"],
-            description: "vehicle_sale: cars, bakkies and other vehicles for sale. rental: car hire. service: mechanics, towing, tyres, panel beating and other services. parts_offer: parts.",
+            description: "vehicle_sale: cars, bakkies and other vehicles for sale. rental: car hire. service: mechanics, towing, tyres, panel beating and other services. parts_offer: engines and spare parts.",
           },
           brand: { type: "string", description: "Vehicle make, e.g. Toyota" },
           model: { type: "string", description: "Vehicle model, e.g. Hilux" },
           body: { type: "string", description: "Body type, e.g. bakkie, SUV, sedan, hatchback, minibus" },
           min_price: { type: "number", description: "Lowest price in pula (per day for rentals)" },
           max_price: { type: "number", description: "Highest price in pula (per day for rentals)" },
-          service_category: { type: "string", description: "For services, e.g. towing, mechanic, tyres" },
+          service_category: { type: "string", description: "For services, e.g. towing, mechanic, tyres; for parts, e.g. engines, spare parts" },
           dealer: { type: "string", description: "Dealer or business name" },
           open_24_7: { type: "boolean", description: "Only services available 24/7" },
           text: { type: "string", description: "Other words to look for, e.g. diesel, automatic, or a stock number like CF-00012" },
@@ -64,7 +64,7 @@ const optPrice = z.preprocess(
 );
 const TYPE_ALIASES: Record<string, ListingType> = {
   vehicle: "vehicle_sale", vehicles: "vehicle_sale", car: "vehicle_sale", cars: "vehicle_sale", sale: "vehicle_sale",
-  rentals: "rental", hire: "rental", services: "service", parts: "parts_offer", part: "parts_offer",
+  rentals: "rental", hire: "rental", services: "service", parts: "parts_offer", part: "parts_offer", engine: "parts_offer", engines: "parts_offer", spares: "parts_offer",
 };
 
 const searchArgs = z.object({

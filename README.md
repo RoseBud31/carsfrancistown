@@ -163,7 +163,7 @@ This is what was done for the preview, and what to repeat on the owner's account
 5. `npm run db:migrate:remote`
 6. Fill in `[vars]` in `wrangler.toml`: `SITE_URL`, `OWNER_EMAIL`, and the two Access values
    (section above).
-7. Add the AI key (section below), if the chat will be used.
+7. Set `DATA_KEY` (AI chat section below), so the Owner can add the AI key in the dashboard.
 8. `npm run deploy`. The first deploy prints the `workers.dev` address.
 
 To move from the preview account to the owner's: do steps 1 to 6 on the owner's account,
@@ -193,16 +193,27 @@ tools that read D1, so it can't make adverts up. Links in its answers are added 
 Worker, only for adverts its searches returned. No conversations are stored, only a daily
 message count.
 
-1. Create an API key at console.groq.com (or OpenAI).
-2. `npx wrangler secret put AI_API_KEY` and paste the key when asked. It is stored
-   encrypted by Cloudflare and never put in the code or `wrangler.toml`.
-3. In the dashboard, Site settings, AI chat: switch it on, set the daily message cap and
-   add questions and answers.
+The Owner adds the provider key in the dashboard: **Site settings, AI chat, AI service key**.
+They choose Groq or OpenAI, paste the key and an optional model; the Worker checks it against
+the provider's `/models` endpoint, encrypts it with AES-GCM under the `DATA_KEY` Worker
+secret and stores it in D1 (`app_secrets`). The key never goes back to a browser (the
+screen shows only its last 4 characters), and database exports hold only ciphertext.
+Adding, replacing and removing it are in the audit log, without the key.
 
-Until a key is added, the chat stays hidden even when switched on, and the settings screen
-says so. `AI_MODEL` picks the model; `llama-3.1-8b-instant` is the cheapest. If its answers
-are poor at choosing searches, `llama-3.3-70b-versatile` is better and still cheap. To use
-OpenAI instead, change `AI_BASE_URL` to `https://api.openai.com/v1` and `AI_MODEL`.
+`DATA_KEY` is 32 random bytes, base64, set once per deployment:
+
+```sh
+node -e "console.log(require('crypto').randomBytes(32).toString('base64'))" | npx wrangler secret put DATA_KEY
+```
+
+If `DATA_KEY` is lost or changed, saved keys can't be read: the Owner adds the key again.
+Developers can still set `AI_API_KEY` (with `AI_BASE_URL` and `AI_MODEL` in
+`wrangler.toml`) as a fallback; a key saved in the dashboard takes precedence.
+
+Until a key exists, the chat stays hidden even when switched on, and the settings screen
+says so. Groq's `llama-3.1-8b-instant` is the cheapest default; if its answers are poor at
+choosing searches, `llama-3.3-70b-versatile` is better and still cheap. OpenAI defaults to
+`gpt-4.1-mini`.
 
 Limits: 500 characters a message, 12 messages a chat, 20 messages per visitor per 10
 minutes (plus a burst limit at the edge), the owner's daily cap, and 400 tokens a reply.

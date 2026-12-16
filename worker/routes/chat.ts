@@ -12,6 +12,7 @@ import type { SiteSettings } from "../../src/shared/settings-defaults";
 import { getVersions } from "../lib/edge-cache";
 import { settingsFor } from "../lib/site-settings";
 import { AiError, streamCompletion, type AiMessage } from "../lib/ai";
+import { aiConfig } from "../lib/ai-key";
 import { CHAT_TOOLS, runTool, type ToolContext } from "../lib/chat-tools";
 
 export const chatApi = new Hono<AppEnv>();
@@ -109,8 +110,9 @@ chatApi.post("/", async (c) => {
   const v = await getVersions(c.env.DB);
   const { settings } = await settingsFor(c.env.DB, v.settings);
   if (!settings.chat.enabled) return fail(c, "off", 404);
-  if (!c.env.AI_API_KEY) {
-    console.error("chat: AI_API_KEY is not set");
+  const ai = await aiConfig(c.env, c.env.DB);
+  if (!ai) {
+    console.error("chat: no AI key (add one in Site settings, AI chat)");
     return fail(c, "busy", 503);
   }
 
@@ -142,7 +144,7 @@ chatApi.post("/", async (c) => {
         let text = "";
         let calls = null;
         // The last round has no tools, so the model has to answer.
-        for await (const part of streamCompletion(c.env, { messages, tools: round < TOOL_ROUNDS ? CHAT_TOOLS : undefined, maxTokens: MAX_TOKENS, signal })) {
+        for await (const part of streamCompletion(ai, { messages, tools: round < TOOL_ROUNDS ? CHAT_TOOLS : undefined, maxTokens: MAX_TOKENS, signal })) {
           if (part.kind === "text") {
             text += part.text;
             await send({ type: "text", text: part.text });

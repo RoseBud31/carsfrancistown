@@ -57,8 +57,14 @@ describe("listingInputSchema", () => {
     expect(listingInputSchema.safeParse({ type: "service", dealer_id: 1 }).success).toBe(false);
     expect(listingInputSchema.safeParse({ type: "service", dealer_id: 1, title: "Mobile mechanic", service_category_id: 4 }).success).toBe(true);
   });
-  it("needs only a title for parts", () => {
-    expect(listingInputSchema.safeParse({ type: "parts_offer", dealer_id: 1, title: "Hilux spares" }).success).toBe(true);
+  it("needs a title and a category for parts, no photo", () => {
+    expect(listingInputSchema.safeParse({ type: "parts_offer", dealer_id: 1, title: "Hilux spares" }).success).toBe(false);
+    expect(listingInputSchema.safeParse({ type: "parts_offer", dealer_id: 1, title: "Hilux spares", service_category_id: 8 }).success).toBe(true);
+  });
+  it("keeps the category for parts and drops it for vehicles", () => {
+    expect(applyType(listingInputSchema.parse({ type: "parts_offer", dealer_id: 1, title: "1KD engine", service_category_id: 7 })).service_category_id).toBe(7);
+    const car = listingInputSchema.parse({ type: "vehicle_sale", dealer_id: 1, brand_id: 1, model_id: 1, price: 1, photos: [{ id: 1 }], service_category_id: 7 });
+    expect(applyType(car).service_category_id).toBeNull();
   });
   it("trims text and turns blanks into null", () => {
     const r = listingInputSchema.parse({ ...base, variant: "  2.8 GD-6  ", colour: "   " });

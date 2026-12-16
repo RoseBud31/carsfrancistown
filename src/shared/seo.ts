@@ -21,12 +21,13 @@ export function homeTitle(t: SiteText): string {
   return t.meta.homeTitle;
 }
 
-export function listTitle(t: SiteText, type: ListingType): string {
-  return fill(t.meta.listTitle, { heading: t.lists[type].heading });
+/** A category page (/parts?cat=engines) is titled by its category, e.g. "Engines in Francistown, Botswana". */
+export function listTitle(t: SiteText, type: ListingType, category?: string): string {
+  return fill(t.meta.listTitle, { heading: category || t.lists[type].heading });
 }
 
-export function listDescription(t: SiteText, type: ListingType): string {
-  return fill(t.meta.listDescription, { heading: t.lists[type].heading });
+export function listDescription(t: SiteText, type: ListingType, category?: string): string {
+  return fill(t.meta.listDescription, { heading: category || t.lists[type].heading });
 }
 
 export function advertTitle(t: SiteText, it: Pick<ListingCardData, "type" | "title">): string {

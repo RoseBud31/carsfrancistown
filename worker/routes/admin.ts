@@ -8,6 +8,7 @@ import { requirePermission, requireUser } from "../lib/auth";
 import { getSystemSettings } from "../lib/settings";
 import { now } from "../lib/db";
 import { DAY_MS } from "../../src/shared/constants";
+import { botswanaDay } from "../../src/shared/format";
 import { usersApi } from "./admin-users";
 import { dealersApi } from "./admin-dealers";
 import { listingsApi } from "./admin-listings";
@@ -16,6 +17,7 @@ import { settingsApi } from "./admin-settings";
 import { pagesApi } from "./admin-pages";
 import { listsApi } from "./admin-lists";
 import { reportsApi } from "./admin-reports";
+import { aiKeyApi } from "./admin-ai-key";
 
 export const adminApi = new Hono<AppEnv>();
 
@@ -48,7 +50,8 @@ adminApi.get("/home", async (c) => {
   const me = c.get("user");
   const t = now();
   const s = await getSystemSettings(db);
-  const [byType, other, activity] = await db.batch([
+  const today = botswanaDay(t);
+  const [byType, other, visits, activity] = await db.batch([
     db.prepare("SELECT type, count(*) AS n FROM listings WHERE status = 'active' AND expires_at > ? GROUP BY type").bind(t),
     db
       .prepare(
@@ -58,6 +61,13 @@ adminApi.get("/home", async (c) => {
            (SELECT count(*) FROM dealers WHERE is_active = 1) AS dealers`,
       )
       .bind(t, t + s.expiringSoonDays * DAY_MS),
+    // Visitors: browsers counted once a Botswana day (see /api/public/visit).
+    db
+      .prepare(
+        `SELECT coalesce((SELECT visitors FROM site_visits WHERE day = ?1), 0) AS today,
+                coalesce((SELECT sum(visitors) FROM site_visits WHERE day >= ?2 AND day <= ?1), 0) AS month`,
+      )
+      .bind(today, `${today.slice(0, 7)}-01`),
     me.role === "owner"
       ? db.prepare(
           `SELECT a.id, a.action, a.summary, a.created_at, COALESCE(NULLIF(u.name, ''), u.email, 'Nightly job') AS who
@@ -70,6 +80,7 @@ adminApi.get("/home", async (c) => {
   return c.json({
     by_type: Object.fromEntries((byType.results as { type: string; n: number }[]).map((r) => [r.type, r.n])),
     ...(other.results[0] as { expiring: number; bin: number; dealers: number }),
+    visitors: visits.results[0] as { today: number; month: number },
     activity: activity.results,
   });
 });
@@ -79,6 +90,7 @@ adminApi.route("/dealers", dealersApi);
 adminApi.route("/listings", listingsApi);
 adminApi.route("/uploads", uploadsApi);
 adminApi.route("/settings", settingsApi);
+adminApi.route("/ai-key", aiKeyApi);
 adminApi.route("/reports", reportsApi);
 adminApi.route("/pages", pagesApi);
 adminApi.route("/lists", listsApi);

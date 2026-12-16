@@ -19,6 +19,8 @@ export interface MonthRow {
   renewed: number;
   expired: number;
   binned: number;
+  /** Browsers that opened the site, counted once a day each (so a person on two days counts twice). */
+  visitors: number;
 }
 
 /** The last n Botswana months, oldest first, and the moment the first one began. */
@@ -44,14 +46,18 @@ function monthsParam(v: string | undefined): number {
 }
 
 async function monthly(db: D1Database, months: string[], since: number): Promise<MonthRow[]> {
-  const { results } = await db
-    .prepare(`SELECT ${MONTH_SQL} AS month, kind, count(*) AS n FROM listing_events WHERE at >= ? GROUP BY month, kind`)
-    .bind(since)
-    .all<{ month: string; kind: keyof Omit<MonthRow, "month">; n: number }>();
-  const rows = new Map(months.map((m) => [m, { month: m, posted: 0, renewed: 0, expired: 0, binned: 0 }]));
-  for (const r of results) {
+  const [events, visits] = await db.batch([
+    db.prepare(`SELECT ${MONTH_SQL} AS month, kind, count(*) AS n FROM listing_events WHERE at >= ? GROUP BY month, kind`).bind(since),
+    db.prepare("SELECT substr(day, 1, 7) AS month, sum(visitors) AS n FROM site_visits WHERE day >= ? GROUP BY month").bind(`${months[0]}-01`),
+  ]);
+  const rows = new Map(months.map((m) => [m, { month: m, posted: 0, renewed: 0, expired: 0, binned: 0, visitors: 0 }]));
+  for (const r of events.results as { month: string; kind: "posted" | "renewed" | "expired" | "binned"; n: number }[]) {
     const row = rows.get(r.month);
     if (row) row[r.kind] = r.n;
+  }
+  for (const r of visits.results as { month: string; n: number }[]) {
+    const row = rows.get(r.month);
+    if (row) row.visitors = r.n;
   }
   return [...rows.values()];
 }
@@ -116,6 +122,9 @@ reportsApi.get("/csv", async (c) => {
   if (kind === "monthly") {
     const rows = await monthly(db, months, since);
     body = csv(["Month", "Posted", "Renewed", "Expired", "Moved to bin"], rows.map((r) => [r.month, r.posted, r.renewed, r.expired, r.binned]));
+  } else if (kind === "visitors") {
+    const rows = await monthly(db, months, since);
+    body = csv(["Month", "Visitors"], rows.map((r) => [r.month, r.visitors]));
   } else if (kind === "dealers" || kind === "views" || kind === "chat") {
     if (!can(c.get("user").role, "reports.full")) return c.json({ error: "forbidden", message: "Only the owner can download this report." }, 403);
     const f = await full(db, months, since, t);

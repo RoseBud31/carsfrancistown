@@ -20,7 +20,7 @@ const TYPE_PLURALS: Record<DealerType, string> = {
   car_dealer: "Car dealers",
   rental_company: "Car hire",
   service_provider: "Services",
-  parts_seller: "Parts",
+  parts_seller: "Engines & parts",
 };
 
 export function DealersPage() {

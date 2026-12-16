@@ -6,3 +6,6 @@ OWNER_EMAIL=owner@example.com
 # Only works when ENVIRONMENT=development AND the request is to localhost.
 DEV_AUTH_EMAIL=owner@example.com
 AI_API_KEY=
+# Encrypts secrets saved in the dashboard (the AI chat key). 32 random bytes, base64:
+#   node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+DATA_KEY=

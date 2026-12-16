@@ -34,7 +34,6 @@ type Loaded = {
 
 export function ListingsPage({ type }: { type: ListingType }) {
   const t = site.lists[type];
-  useTitle(listTitle(site, type));
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
   const filters = useMemo(() => readFilters(params, type), [params, type]);
@@ -44,6 +43,11 @@ export function ListingsPage({ type }: { type: ListingType }) {
 
   const facetState = useApi<Facets>(facetsApi(type));
   const facets = facetState.status === "ok" ? facetState.data : null;
+  // Services and engines & parts open on their categories: /parts?cat=engines.
+  const categories = facets?.categories ?? [];
+  const category = filters.cat ? categories.find((c) => c.value === filters.cat)?.label : undefined;
+  const heading = category ?? t.heading;
+  useTitle(listTitle(site, type, category));
 
   const [res, setRes] = useState<Loaded>({ key: "", start: page, last: page, items: [], total: 0, status: "loading" });
   const [retry, setRetry] = useState(0);
@@ -93,10 +97,12 @@ export function ListingsPage({ type }: { type: ListingType }) {
     const next = { ...filters, ...patch, page: undefined };
     setParams(new URLSearchParams(filtersToQuery(next).slice(1)), { replace: true });
   };
-  const clear = () => setParams(new URLSearchParams(filtersToQuery({ q: filters.q, sort: filters.sort }).slice(1)), { replace: true });
+  const clear = () => setParams(new URLSearchParams(filtersToQuery({ q: filters.q, sort: filters.sort, cat: catIsPage ? filters.cat : undefined }).slice(1)), { replace: true });
 
-  const active = countActive(filters);
-  const chips = activeChips(type, filters, facets);
+  // With category tabs showing, the chosen category is the page, not a filter chip.
+  const catIsPage = categories.length > 1 && Boolean(category);
+  const active = countActive(filters) - (catIsPage ? 1 : 0);
+  const chips = activeChips(type, filters, facets).filter((c) => !(catIsPage && c.key === "cat"));
   const sorts = SORTS_BY_TYPE[type];
   const [sheetOpen, setSheetOpen] = useState(false);
   const loading = res.status === "loading";
@@ -107,7 +113,7 @@ export function ListingsPage({ type }: { type: ListingType }) {
     <div className="wrap pt-6 pb-(--section-gap-s) lg:pt-10">
       <div className="grid gap-x-8 gap-y-4 lg:grid-cols-12 lg:items-end">
         <div className="lg:col-span-5">
-          <h1 className="text-display-s leading-none">{t.heading}</h1>
+          <h1 className="text-display-s leading-none">{heading}</h1>
           <p className="mt-2 text-muted tabular-nums" aria-live="polite">
             {loading && res.total === 0 ? " " : plural(L.resultCount, res.total)}
           </p>
@@ -120,6 +126,25 @@ export function ListingsPage({ type }: { type: ListingType }) {
           onSearch={(q) => update({ q: q || undefined })}
         />
       </div>
+
+      {categories.length > 1 && (
+        <nav className="-mx-4 mt-6 overflow-x-auto px-4 no-scrollbar sm:mx-0 sm:px-0" aria-label={L.categories}>
+          <ul className="flex w-max gap-1.5">
+            <li>
+              <Link to={base} className="chip" aria-current={!filters.cat ? "page" : undefined}>
+                {L.allCategories}
+              </Link>
+            </li>
+            {categories.map((c) => (
+              <li key={c.value}>
+                <Link to={`${base}?cat=${encodeURIComponent(c.value)}`} className="chip" aria-current={filters.cat === c.value ? "page" : undefined}>
+                  {c.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
 
       {/* Mobile: filters button and sort, side by side. */}
       <div className="mt-6 grid grid-cols-2 gap-3 lg:hidden">
@@ -143,7 +168,7 @@ export function ListingsPage({ type }: { type: ListingType }) {
 
         <section className="lg:col-span-9" aria-labelledby="results-heading" id="results">
           <h2 id="results-heading" className="visually-hidden">
-            {t.heading}
+            {heading}
           </h2>
           {chips.length > 0 && (
             <ul className="mb-6 flex flex-wrap gap-2" aria-label="Active filters">

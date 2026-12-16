@@ -42,7 +42,7 @@ There is always at least one owner, and you can't remove your own access by mist
 
 ### How it works
 
-- **Lists**: the brands, models, body types, service kinds and features staff choose from. Put the most-used first.
+- **Lists**: the brands, models, body types, service categories, parts categories and features staff choose from. Put the most-used first. **Parts categories** start with Engines and Spare parts; add more (for example Gearboxes or Tyres and rims) and each gets its own page on the site, such as carsfrancistown.com/parts?cat=gearboxes, and a tab on the Engines & parts page.
 - **AI chat**: see below.
 - **System**: how long adverts last (35 days), how long they stay in the expired bin (14 days), when an advert counts as "ending soon" (5 days), the most photos per advert (10), and whether staff can add brands and models.
 
@@ -54,6 +54,7 @@ A chat button on the website lets visitors ask questions like "Any Toyota bakkie
 
 In **Site settings, AI chat**:
 
+- **AI service key**: the chat needs a key from an AI company, which bills you for its use. Choose **Groq** (cheapest) or **OpenAI**, create a key on their website (the screen links to the right page), paste it and tap **Check and save key**. The site checks the key with the company before saving it, stores it encrypted, and never shows it again: you'll see only its last 4 characters. Use **Replace key** if you create a new one, **Change model** to try a different AI model, and **Remove key** to stop the chat at once.
 - **Show the chat on the site** switches the chat on or off. Off means the button disappears completely.
 - **Assistant name** and **Welcome message**: what visitors see when they open the chat.
 - **Most chat messages a day**: a daily limit that keeps the cost under control. When it's reached, the chat asks visitors to call or WhatsApp you instead, until midnight. Set it to 0 to stop the chat.
@@ -62,7 +63,7 @@ In **Site settings, AI chat**:
 
 The screen shows how many messages were sent today.
 
-**Cost:** the chat uses an AI service (Groq) that charges per message, paid by you. With the default settings a message costs a small fraction of a US cent, so 300 messages a day is roughly a few US dollars a month. Watch **Reports, AI chat** for the first weeks and adjust the daily limit. The chat stays hidden until the AI service key has been added (your developer does this once; the screen tells you if it's missing).
+**Cost:** the chat uses an AI service (Groq) that charges per message, paid by you. With the default settings a message costs a small fraction of a US cent, so 300 messages a day is roughly a few US dollars a month. Watch **Reports, AI chat** for the first weeks and adjust the daily limit. The chat stays hidden until an AI service key has been added. Set a spending limit in your Groq or OpenAI account too, as a second safety net.
 
 ## Reports
 
@@ -73,6 +74,7 @@ The screen shows how many messages were sent today.
 - **Adverts by month**: posted, renewed, expired, and moved to the bin early.
 - **By dealer**: each dealer's numbers and how many adverts they have live today. Handy before you invoice.
 - **Most viewed adverts**: which adverts visitors open most. Each visit counts once.
+- **Visitors by month**: how many people opened the site. Each browser counts once a day, so someone who comes back on three days counts three times. Nothing about who they are is stored.
 - **AI chat**: messages per month, to keep an eye on the cost.
 
 Every table has **Download CSV** for Excel or Google Sheets.
@@ -96,4 +98,4 @@ The site is on a temporary preview address until the carsfrancistown.com domain 
 2. Delete the demo dealers in **Dealers**, choosing to delete their adverts too.
 3. Upload your logo in **Theme and branding**, and fill in **Contact details**, **Social links** and the **Pages**.
 4. Add your staff in **Users**.
-5. Add questions and answers for the AI chat, then switch it on.
+5. Add your AI service key and questions and answers for the AI chat, then switch it on.

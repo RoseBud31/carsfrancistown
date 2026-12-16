@@ -339,6 +339,7 @@
     background: var(--color-paper-3);
   }
   .chip[aria-pressed="true"],
+  .chip[aria-current="page"],
   .chip:has(:checked) {
     background: var(--color-ink);
     color: var(--color-paper);

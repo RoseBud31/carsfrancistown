@@ -343,6 +343,7 @@ async function main() {
       const lc = lifecycleFor(i, total);
       await insertListing({
         type: "parts_offer", dealer_id: dealerIds.parts_seller, title: p.title, price: p.price, description: p.description,
+        service_category_id: cats.get(/engine/i.test(p.title) ? "engines" : "spare-parts"),
         status: lc.status, published_at: lc.published, renewed_at: lc.renewed, last_listed_at: lc.listed, expires_at: lc.expires,
         expired_at: lc.expiredAt, purge_at: lc.purgeAt, views: between(0, 150),
         created_by: staffId, updated_by: staffId, created_at: lc.published, updated_at: lc.published,

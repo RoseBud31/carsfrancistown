@@ -55,7 +55,7 @@ export function ListingCard({ item, priority = false }: { item: ListingCardData;
           {item.title}
         </Link>
       </h3>
-      {item.type === "service" && item.service_category && <p className="truncate text-sm text-muted">{item.service_category}</p>}
+      {(item.type === "service" || item.type === "parts_offer") && item.service_category && <p className="truncate text-sm text-muted">{item.service_category}</p>}
 
       {price && <p className="figure-xl mt-2 text-xl sm:text-2xl">{price}</p>}
 

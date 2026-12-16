@@ -45,9 +45,15 @@ export function securityHeaders(): MiddlewareHandler<AppEnv> {
     await next();
     // Responses from fetch() or the cache can have read-only headers.
     const res = new Response(c.res.body, c.res);
-    for (const [k, v] of Object.entries(SECURITY_HEADERS)) res.headers.set(k, v);
+    const dev = c.env.ENVIRONMENT === "development";
+    for (const [k, v] of Object.entries(SECURITY_HEADERS)) {
+      // The Vite dev server injects an inline script and uses a websocket for
+      // hot reload, which this CSP would block (a blank page). Only in local dev.
+      if (dev && k === "content-security-policy") continue;
+      res.headers.set(k, v);
+    }
     const https = new URL(c.req.url).protocol === "https:";
-    if (https && c.env.ENVIRONMENT !== "development") res.headers.set("strict-transport-security", "max-age=31536000");
+    if (https && !dev) res.headers.set("strict-transport-security", "max-age=31536000");
     if (!indexingAllowed(c.env)) res.headers.set("x-robots-tag", "noindex, nofollow");
     c.res = res;
   };

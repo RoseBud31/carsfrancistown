@@ -1,6 +1,8 @@
 // A small client for an OpenAI-compatible Chat Completions API (Groq or
-// OpenAI, set by AI_BASE_URL / AI_MODEL / AI_API_KEY). Streams the reply and
+// OpenAI; the key and model come from aiConfig in ai-key.ts). Streams the reply and
 // collects any tool calls, so text reaches the visitor as it is written.
+
+import type { AiConfig } from "./ai-key";
 
 export type AiMessage =
   | { role: "system" | "user"; content: string }
@@ -64,12 +66,12 @@ export interface CompletionOptions {
  * One streamed completion. Yields text as it arrives and, at the end, the
  * tool calls the model asked for (if any).
  */
-export async function* streamCompletion(env: Pick<Env, "AI_BASE_URL" | "AI_MODEL" | "AI_API_KEY">, opts: CompletionOptions): AsyncGenerator<StreamPart> {
-  const res = await fetch(`${env.AI_BASE_URL.replace(/\/+$/, "")}/chat/completions`, {
+export async function* streamCompletion(ai: AiConfig, opts: CompletionOptions): AsyncGenerator<StreamPart> {
+  const res = await fetch(`${ai.baseUrl.replace(/\/+$/, "")}/chat/completions`, {
     method: "POST",
-    headers: { authorization: `Bearer ${env.AI_API_KEY}`, "content-type": "application/json" },
+    headers: { authorization: `Bearer ${ai.key}`, "content-type": "application/json" },
     body: JSON.stringify({
-      model: env.AI_MODEL,
+      model: ai.model,
       messages: opts.messages,
       ...(opts.tools?.length ? { tools: opts.tools, tool_choice: "auto" } : {}),
       max_tokens: opts.maxTokens,
